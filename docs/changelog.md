@@ -103,6 +103,13 @@ design note behind it.
 
 ### The window
 
+- In Sharpen, Lens, Noise, and Light, the switches line up in one column where the
+  slider tracks start, their labels in the label column
+  ([§795](https://github.com/jessolmstead/greycard/blob/master/docs/notes/795-switches-on-the-label-column.md)).
+- Settings is tidier: every page is headed groups with their rows under them, Export has a
+  page of its own, the canvas and color management moved to Interface, the cache shows a
+  bar for how full it is, and rescanning network folders is a switch
+  ([§796](https://github.com/jessolmstead/greycard/blob/master/docs/notes/796-the-settings-sheet-tidied.md)).
 - The Dutch translation was reviewed by a native speaker and reads
   more naturally. Thanks to @edbaak (PR 308)!
 - Ctrl+Q quits on Linux and Windows, for a window manager that draws no close button (issue 300).

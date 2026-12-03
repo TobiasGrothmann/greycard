@@ -220,6 +220,36 @@ fn short(name: &'static str) -> &'static str {
     name.split(',').next().unwrap_or(name)
 }
 
+/// Where a model's line comes in the sheet, from what the model is
+/// for: 0 the masks, 1 the remove, 2 the denoise.
+fn group(purpose: &str) -> usize {
+    if purpose.contains("mask") {
+        0
+    } else if purpose.contains("denoise") {
+        2
+    } else {
+        1
+    }
+}
+
+/// The heading over a group's lines.
+fn section(group: usize) -> String {
+    match group {
+        0 => tr!("Masks"),
+        1 => tr!("Remove"),
+        _ => tr!("Denoise"),
+    }
+}
+
+/// The registry's models in the order the sheet lists them: each by
+/// its place in `MODELS`, a group together, the registry's order kept
+/// within it.
+fn listed() -> Vec<(usize, &'static Model)> {
+    let mut all: Vec<_> = MODELS.iter().enumerate().collect();
+    all.sort_by_key(|(_, m)| group(m.purpose));
+    all
+}
+
 /// `s` with its first letter a capital.
 fn capital(s: &str) -> String {
     let mut chars = s.chars();
@@ -329,10 +359,10 @@ pub(crate) fn show(st: &mut State, app: &App) {
     }
     let plan = plan_of(st);
     let all = &st.sheets.models;
-    let lines: Vec<ModelLine> = MODELS
-        .iter()
-        .enumerate()
+    let lines: Vec<ModelLine> = listed()
+        .into_iter()
         .map(|(i, m)| ModelLine {
+            section: section(group(m.purpose)).into(),
             name: short(m.name).into(),
             purpose: capital(m.purpose).into(),
             license: m.license.name.into(),
@@ -789,8 +819,8 @@ mod tests {
     fn line(app: &App, model: &Model) -> ModelLine {
         lines(app)
             .into_iter()
-            .zip(MODELS)
-            .find(|(_, m)| m.id == model.id)
+            .zip(listed())
+            .find(|(_, (_, m))| m.id == model.id)
             .map(|(l, _)| l)
             .unwrap()
     }
@@ -847,7 +877,7 @@ mod tests {
         app.invoke_settings_asked();
         let shown = lines(&app);
         assert_eq!(shown.len(), MODELS.len());
-        for (l, m) in shown.iter().zip(MODELS) {
+        for (l, (_, m)) in shown.iter().zip(listed()) {
             assert_eq!(l.name, short(m.name));
             assert_eq!(l.size, size_words(bytes(m)));
             assert_eq!(l.license, m.license.name);

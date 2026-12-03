@@ -806,3 +806,5 @@ in its section; the roadmap and the changelog only point at it.
 - [§792. Folders in an export's Name](notes/792-folders-in-an-exports-name.md) (2026-12-02)
 - [§793. The fitted looks in a folder of their own](notes/793-the-fitted-looks-in-a-folder-of-their-own.md) (2026-12-02)
 - [§794. Crop aspects 7:5 and 16:10](notes/794-crop-aspects-7-5-and-16-10.md) (2026-12-02)
+- [§795. Switches on the label column](notes/795-switches-on-the-label-column.md) (2026-12-03)
+- [§796. The Settings sheet tidied](notes/796-the-settings-sheet-tidied.md) (2026-12-03)

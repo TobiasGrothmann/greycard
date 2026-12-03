@@ -235,10 +235,12 @@ pub struct Settings {
     pub preview_cache_mb: u64,
     /// How often, in minutes, a library root on a network mount (NFS,
     /// SMB, sshfs), which is not watched, is passed over for what
-    /// changed on it. Zero for never: the pass at launch and the list's
+    /// changed on it. None for never: the pass at launch and the list's
     /// reads as the index reports are then all it gets. A local root is
-    /// watched and never passed over on a timer.
-    pub network_poll_minutes: u64,
+    /// watched and never passed over on a timer. A zero in a file from
+    /// before reads as none.
+    #[serde(deserialize_with = "minutes_or_none")]
+    pub network_poll_minutes: Option<u64>,
     /// The import sheet as it was last started: written when an
     /// import begins, not gathered when the window closes.
     pub import: ImportChoices,
@@ -340,7 +342,15 @@ pub struct Settings {
 
 /// The Settings sheet's categories, top to bottom, by the names the
 /// sheet shows.
-pub const CATEGORIES: [&str; 6] = ["Interface", "Library", "Editing", "Models", "Keys", "About"];
+pub const CATEGORIES: [&str; 7] = [
+    "Interface",
+    "Library",
+    "Editing",
+    "Export",
+    "Models",
+    "Keys",
+    "About",
+];
 
 /// The category `name` names, or the first for a name that is none.
 pub fn category_named(name: &str) -> &'static str {
@@ -514,6 +524,17 @@ where
 
 /// A switch that is on by default, from a file edited by hand:
 /// anything but `true` or `false` reads as on.
+/// Minutes, or none: a zero, which said never before the field was
+/// an option, and anything that is no whole number read as none.
+fn minutes_or_none<'de, D>(d: D) -> Result<Option<u64>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    Ok(serde_json::Value::deserialize(d)?
+        .as_u64()
+        .filter(|m| *m > 0))
+}
+
 fn bool_on_leniently<'de, D>(d: D) -> Result<bool, D::Error>
 where
     D: serde::Deserializer<'de>,
@@ -854,7 +875,7 @@ impl Default for Settings {
             profiles_all_cameras: false,
             thumb_cache_mb: greycard_library::thumbs::DEFAULT_CAP / (1024 * 1024),
             preview_cache_mb: greycard_library::thumbs::DEFAULT_PREVIEW_CAP / (1024 * 1024),
-            network_poll_minutes: 10,
+            network_poll_minutes: Some(10),
             import: ImportChoices::default(),
             filter: crate::filter::Saved::default(),
             sort: crate::sort::Kept::default(),
@@ -1481,7 +1502,7 @@ mod tests {
             profiles_all_cameras: true,
             thumb_cache_mb: 1024,
             preview_cache_mb: 20000,
-            network_poll_minutes: 30,
+            network_poll_minutes: Some(30),
             import: ImportChoices {
                 destination: "/home/x/Pictures".into(),
                 subfolder: "{yyyy}/{date}".into(),
@@ -1598,7 +1619,7 @@ mod tests {
         assert_eq!(read.preview_cache_mb, 8192);
         assert_eq!(read.thumb_cache_mb, 300);
         // And from before the network roots' timer, every ten minutes.
-        assert_eq!(read.network_poll_minutes, 10);
+        assert_eq!(read.network_poll_minutes, Some(10));
         // A file from before the update check has it on.
         assert!(read.update.check);
         assert_eq!(read.update.checked_at, 0);

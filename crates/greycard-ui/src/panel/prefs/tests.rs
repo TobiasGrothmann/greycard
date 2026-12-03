@@ -1115,14 +1115,13 @@ fn the_thumbnail_cache_is_said_in_megabytes() {
         cap,
         preview_cap: 0,
     };
-    assert_eq!(
-        thumb_cache_words(known(5 * mb / 2, 312, 300 * mb)),
-        "312 thumbnails kept, 2.5 MB of 300 MB."
-    );
-    assert_eq!(
-        thumb_cache_words(known(0, 1, mb)),
-        "1 thumbnail kept, 0.0 MB of 1 MB."
-    );
+    // On, the lines say it and the words nothing.
+    assert_eq!(thumb_cache_words(known(5 * mb / 2, 312, 300 * mb)), "");
+    let lines = thumb_cache_lines(known(5 * mb / 2, 312, 300 * mb));
+    assert_eq!(lines.len(), 1);
+    assert_eq!(lines[0].name, "Thumbnails");
+    assert_eq!(lines[0].words, "312 · 2.5 MB of 300 MB · 1%");
+    assert!((lines[0].fill - 2.5 / 300.0).abs() < 1e-6);
     // Off with nothing kept, and off with a cache left from before,
     // which the sheet still offers to clear.
     assert!(thumb_cache_words(known(0, 0, 0)).starts_with("Off:"));
@@ -1147,10 +1146,13 @@ fn the_thumbnail_cache_is_said_in_megabytes() {
         cap: 300 * mb,
         preview_cap: 8192 * mb,
     };
-    assert_eq!(
-        thumb_cache_words(both),
-        "312 thumbnails kept, 2.5 MB of 300 MB. 40 local previews, 18.0 MB of 8192 MB."
-    );
+    let lines = thumb_cache_lines(both);
+    assert_eq!(lines.len(), 2);
+    assert_eq!(lines[1].name, "Local previews");
+    assert_eq!(lines[1].words, "40 · 18.0 MB of 8.0 GB · 0%");
+    // Off, there is nothing to measure.
+    assert!(thumb_cache_lines(known(3 * mb, 40, 0)).is_empty());
+    assert!(thumb_cache_lines(CacheShown::Counting).is_empty());
     assert_eq!(both.entries(), 352);
     assert_eq!(CacheShown::Counting.entries(), 0);
     assert_eq!(thumb_cache_words(CacheShown::Counting), "Counting...");

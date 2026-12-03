@@ -2136,9 +2136,12 @@ export component RangeSlider inherits Rectangle {
     }
 }
 
-// A switch with a label. With `follows`, `checked` is the owner's
-// binding to keep: a click or a key only asks, through `toggled`, and
-// the switch shows whatever the owner's state comes to.
+// A switch with a label: the switch a gap after the label, or at the
+// row's right edge with the label against it (`switch-at-end`), or
+// where a label column ends, as a slider's track starts (`column`).
+// With `follows`, `checked` is the owner's binding to keep: a click or
+// a key only asks, through `toggled`, and the switch shows whatever
+// the owner's state comes to.
 export component Toggle inherits Rectangle {
     in property <string> label;
     in-out property <bool> checked: false;
@@ -2173,16 +2176,27 @@ export component Toggle inherits Rectangle {
     /// its left, rather than the switch beside the label at the left.
     /// With no label the switch keeps the right edge either way.
     in property <bool> switch-at-end: false;
+    /// The label's column, in a section whose sliders share one: the
+    /// switch starts where it ends, as an `EditSlider`'s track does,
+    /// and the label is cut to it. None at 0, and none with
+    /// `switch-at-end` or without a label.
+    in property <length> column: 0px;
+    property <bool> on-column: root.column > 0 && !root.switch-at-end && root.label != "";
     // Where the parts landed, for the tests to read.
     out property <length> label-x: lbl.x;
     out property <length> label-width: lbl.width;
+    // The label's width uncut, for rows that share a column of their own.
+    out property <length> label-preferred: lbl.preferred-width;
     out property <length> switch-x: knob-track.x;
     out property <length> target-x: ta.x;
     out property <length> target-width: ta.width;
     property <length> gap: root.label == "" ? 0 : Theme.space-2;
     // The room the label has: the row less the switch and the gap, so
-    // a label too long for it is cut and the switch never leaves it.
-    property <length> room: max(0, root.width - knob-track.width - root.gap);
+    // a label too long for it is cut and the switch never leaves it;
+    // on a column, the column less the gap, as a slider's label has.
+    property <length> room: max(0, (root.on-column
+        ? min(root.column, root.width - knob-track.width)
+        : root.width - knob-track.width) - root.gap);
 
     lbl := Text {
         accessible-role: none;
@@ -2198,7 +2212,7 @@ export component Toggle inherits Rectangle {
     }
     knob-track := Rectangle {
         x: root.switch-at-end || root.label == "" ? max(0, root.width - self.width)
-            : min(lbl.width + root.gap, max(0, root.width - self.width));
+            : min(root.on-column ? root.column : lbl.width + root.gap, max(0, root.width - self.width));
         y: (root.height - self.height) / 2;
         width: 34px;
         height: 18px;
@@ -2400,6 +2414,21 @@ export component PanelButton inherits Rectangle {
                 root.clicked();
             }
         }
+    }
+}
+
+// How full something is: a track, filled from the left by `fill`, 0 to
+// 1; anything above nothing shows at least a dot.
+export component Meter inherits Rectangle {
+    in property <float> fill;
+    height: 6px;
+    border-radius: self.height / 2;
+    background: Theme.border;
+    Rectangle {
+        x: 0;
+        width: root.fill <= 0 ? 0 : max(self.height, parent.width * min(1, root.fill));
+        border-radius: parent.border-radius;
+        background: Theme.accent;
     }
 }
 
