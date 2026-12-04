@@ -697,55 +697,58 @@ fn preview_cap_mb(worker: &Worker) -> u64 {
 }
 
 /// The minutes between the passes over the network roots, as the
-/// window runs them now: none for never.
-fn poll_minutes(st: &State) -> Option<u64> {
+/// window runs them now: zero for never.
+fn poll_minutes(st: &State) -> u64 {
     st.views
         .library
         .poll_every
-        .map(|every| every.as_secs().div_ceil(60))
+        .map_or(0, |every| every.as_secs().div_ceil(60))
 }
 
-/// The minutes the sheet's field shows while the passes are off.
+/// The minutes the sheet's field offers while the passes are off and
+/// it holds none of its own.
 const POLL_MINUTES_OFFERED: u64 = 10;
 
 /// The sheet's switch and field as the window runs the passes now.
+/// Off, the field keeps the minutes it last held, else offers ten, for
+/// the switch turned back on.
 fn show_network_poll(st: &State, app: &App) {
     let kept = poll_minutes(st);
-    app.set_network_poll_on(kept.is_some());
-    app.set_network_poll_minutes(kept.unwrap_or(POLL_MINUTES_OFFERED).to_string().into());
+    app.set_network_poll_on(kept > 0);
+    if kept > 0 {
+        app.set_network_poll_minutes(kept.to_string().into());
+    } else if !matches!(cap_typed(&app.get_network_poll_minutes()), Some(m) if m > 0) {
+        app.set_network_poll_minutes(POLL_MINUTES_OFFERED.to_string().into());
+    }
 }
 
 /// The network roots' switch flipped or their minutes typed in the
-/// sheet: kept and put to work when changed; minutes that are no
-/// whole number above zero put the field back.
+/// sheet: kept and put to work when changed. The switch off is zero,
+/// as the settings file keeps it, and a zero typed turns the switch
+/// off; minutes that are no whole number put the field back.
 pub(crate) fn network_poll_changed(st: &mut State, app: &App) {
     let kept = poll_minutes(st);
+    let back = if kept > 0 { kept } else { POLL_MINUTES_OFFERED };
     let wanted = if app.get_network_poll_on() {
-        match cap_typed(&app.get_network_poll_minutes()) {
-            Some(minutes) if minutes > 0 => Some(minutes),
-            _ => {
-                let back = kept.unwrap_or(POLL_MINUTES_OFFERED);
-                app.set_network_poll_minutes(back.to_string().into());
-                Some(back)
-            }
-        }
+        cap_typed(&app.get_network_poll_minutes()).unwrap_or(back)
     } else {
-        None
+        0
     };
+    app.set_network_poll_on(wanted > 0);
+    // Off, the field keeps the last minutes for the switch turned on.
+    let shown = if wanted > 0 { wanted } else { back };
+    app.set_network_poll_minutes(shown.to_string().into());
     // The sheet closing asks too, changed or not.
     if wanted == kept {
         return;
     }
-    if let Some(minutes) = wanted {
-        app.set_network_poll_minutes(minutes.to_string().into());
-    }
     keep(st, |s| s.network_poll_minutes = wanted);
-    st.views.library.poll_every = wanted.and_then(crate::roots::poll_every);
+    st.views.library.poll_every = crate::roots::poll_every(wanted);
     tracing::info!(
         "library: network roots passed over {}",
         match wanted {
-            None => "at launch only".to_string(),
-            Some(m) => format!("every {m} min"),
+            0 => "at launch only".to_string(),
+            m => format!("every {m} min"),
         }
     );
     crate::roots::restart_poll(st);

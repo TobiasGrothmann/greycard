@@ -1161,7 +1161,8 @@ fn the_thumbnail_cache_is_said_in_megabytes() {
 
 /// The network roots' minutes: shown as the window runs them, taken
 /// when a whole number and changed (the timer's every with it), and
-/// put back when not a number; zero is never.
+/// put back when not a number; zero is never, and so is the switch
+/// off, which a zero typed turns off.
 #[test]
 fn the_network_poll_field_takes_whole_minutes() {
     let app = crate::testing::window(0);
@@ -1185,6 +1186,9 @@ fn the_network_poll_field_takes_whole_minutes() {
             Some(std::time::Duration::from_secs(25 * 60))
         );
     }
+    assert!(app.get_network_poll_on());
+    // A zero typed is never, and turns the switch off; the field keeps
+    // the last minutes for the switch turned back on.
     app.set_network_poll_minutes("0".into());
     app.invoke_network_poll_changed();
     assert_eq!(
@@ -1192,8 +1196,31 @@ fn the_network_poll_field_takes_whole_minutes() {
         None,
         "zero is never"
     );
+    assert!(!app.get_network_poll_on());
+    assert_eq!(app.get_network_poll_minutes(), "25");
     app.invoke_settings_asked();
-    assert_eq!(app.get_network_poll_minutes(), "0");
+    assert!(!app.get_network_poll_on());
+    assert_eq!(app.get_network_poll_minutes(), "25");
+    app.set_network_poll_on(true);
+    app.invoke_network_poll_changed();
+    assert_eq!(
+        state.borrow().views.library.poll_every,
+        Some(std::time::Duration::from_secs(25 * 60))
+    );
+    // The switch off is never too, kept as a zero.
+    app.set_network_poll_on(false);
+    app.invoke_network_poll_changed();
+    assert_eq!(state.borrow().views.library.poll_every, None);
+    // On with nothing kept and no minutes of its own, the field offers ten.
+    app.set_network_poll_minutes("".into());
+    app.invoke_settings_asked();
+    assert_eq!(app.get_network_poll_minutes(), "10");
+    app.set_network_poll_on(true);
+    app.invoke_network_poll_changed();
+    assert_eq!(
+        state.borrow().views.library.poll_every,
+        Some(std::time::Duration::from_secs(10 * 60))
+    );
     // Past what a clock holds: saturates, as the launch's does.
     app.set_network_poll_minutes(u64::MAX.to_string().into());
     app.invoke_network_poll_changed();

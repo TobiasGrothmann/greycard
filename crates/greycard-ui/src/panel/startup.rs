@@ -1016,8 +1016,7 @@ pub(crate) fn main() -> Result<std::process::ExitCode> {
                 crate::panel::carried::attach(&mut st, path);
             }
         }
-        st.views.library.poll_every =
-            crate::roots::poll_every(remembered.network_poll_minutes.unwrap_or(0));
+        st.views.library.poll_every = crate::roots::poll_every(remembered.network_poll_minutes);
         if cli.roots.is_empty() {
             if let Some((file, read)) = roots_kept {
                 match read {
@@ -3049,7 +3048,7 @@ pub(crate) fn remember(app: &App) -> settings::Settings {
         // Not the panel's either: the settings file is where it is set.
         thumb_cache_mb: 0,
         preview_cache_mb: 0,
-        network_poll_minutes: None,
+        network_poll_minutes: 0,
         // Written as an import starts.
         import: settings::ImportChoices::default(),
         // The state's, filled in by the caller.
