@@ -353,7 +353,7 @@ export component SettingsSheet inherits Rectangle {
     /// The categories in words, by index: the names above are what is
     /// kept and compared.
     // Settings: the category names on the sheet's left
-    property <[string]> category-words: [@tr("Interface"), @tr("Library"), @tr("Editing"), @tr("Export"), @tr("AI models"), @tr("Keys"), @tr("About")];
+    property <[string]> category-words: [@tr("Interface"), @tr("Library"), @tr("Editing"), @tr("Export"), @tr("Models"), @tr("Keys"), @tr("About")];
     property <length> column-w: 132px;
     property <length> pane-w: 456px;
     /// The focus goes to the column: a row left focused in the category
@@ -645,7 +645,7 @@ export component SettingsSheet inherits Rectangle {
                                 }
                             }
                             Rule { }
-                            Heading { text: @tr("LANGUAGE"); }
+                            Heading { text: @tr("Language").to-uppercase(); }
                             VerticalLayout {
                                 padding-left: root.indent;
                                 spacing: root.row-gap;
@@ -847,10 +847,10 @@ export component SettingsSheet inherits Rectangle {
                                 HorizontalLayout {
                                     spacing: Theme.space-2;
                                     // Library: the view a launch opens on, Loupe or Library
-                                    open-in-words := Text { accessible-role: none; text: @tr("Open in"); width: root.label-w; color: Theme.text; font-size: Theme.font-sm; vertical-alignment: center; }
+                                    start-view-words := Text { accessible-role: none; text: @tr("Start view"); width: root.label-w; color: Theme.text; font-size: Theme.font-sm; vertical-alignment: center; }
                                     start-view-row := Segmented {
                                         height: root.segmented-h;
-                                        name: open-in-words.text;
+                                        name: start-view-words.text;
                                         options: ["Loupe", "Library"];
                                         labels: [@tr("Loupe"), @tr("Library")];
                                         current <=> root.start-view;
@@ -883,8 +883,7 @@ export component SettingsSheet inherits Rectangle {
                                     Text { text: "px"; color: Theme.text-secondary; font-size: Theme.font-sm; vertical-alignment: center; horizontal-stretch: 1; }
                                 }
                                 wheel-resizes-toggle := Toggle {
-                                    // Library: the grid's cells sized by the wheel with {}, Ctrl or a Mac's Command key, held
-                                    label: @tr("{}+wheel resizes cells", Platform.os == OperatingSystemType.macos ? "\u{2318}" : "Ctrl");
+                                    label: @tr("Resize with the wheel");
                                     column: root.grid-label-w + Theme.space-2;
                                     checked <=> root.wheel-resizes;
                                     toggled => { root.wheel-resizes-changed(); }
@@ -899,7 +898,7 @@ export component SettingsSheet inherits Rectangle {
                                     spacing: Theme.space-1;
                                     HorizontalLayout {
                                         spacing: Theme.space-2;
-                                        edits-go-words := Text { accessible-role: none; text: @tr("Save edits"); width: root.label-w; color: Theme.text; font-size: Theme.font-sm; vertical-alignment: center; }
+                                        edits-go-words := Text { accessible-role: none; text: @tr("Edits go"); width: root.label-w; color: Theme.text; font-size: Theme.font-sm; vertical-alignment: center; }
                                         Segmented {
                                             height: root.segmented-h;
                                             name: edits-go-words.text;
@@ -1013,7 +1012,7 @@ export component SettingsSheet inherits Rectangle {
                                 }
                             }
                             Rule { }
-                            Heading { text: @tr("CACHE"); }
+                            Heading { text: @tr("THUMBNAILS"); }
                             VerticalLayout {
                                 padding-left: root.indent;
                                 spacing: root.row-gap;
@@ -1050,7 +1049,7 @@ export component SettingsSheet inherits Rectangle {
                                         HorizontalLayout {
                                             spacing: Theme.space-2;
                                             // Thumbnails: before the size field
-                                            keep-up-to-words := Text { accessible-role: none; text: @tr("Thumbnails up to"); width: max(keep-up-to-words.preferred-width, previews-up-to-words.preferred-width); color: Theme.text; font-size: Theme.font-sm; vertical-alignment: center; }
+                                            keep-up-to-words := Text { accessible-role: none; text: @tr("Keep up to"); width: max(keep-up-to-words.preferred-width, previews-up-to-words.preferred-width); color: Theme.text; font-size: Theme.font-sm; vertical-alignment: center; }
                                             LineEdit {
                                                 height: root.control-h;
                                                 accessible-label: keep-up-to-words.text;
@@ -1107,7 +1106,7 @@ export component SettingsSheet inherits Rectangle {
                                     if root.network-poll-on: HorizontalLayout {
                                         spacing: Theme.space-2;
                                         // Network folders: before the minutes field
-                                        rescan-every-words := Text { accessible-role: none; text: @tr("Every"); color: Theme.text; font-size: Theme.font-sm; vertical-alignment: center; }
+                                        rescan-every-words := Text { accessible-role: none; text: @tr("Rescan every"); color: Theme.text; font-size: Theme.font-sm; vertical-alignment: center; }
                                         LineEdit {
                                             height: root.control-h;
                                             accessible-label: rescan-every-words.text;
@@ -1118,7 +1117,7 @@ export component SettingsSheet inherits Rectangle {
                                             accepted => { root.network-poll-changed(); }
                                         }
                                         // Network folders: after the minutes field
-                                        Text { text: @tr("minutes"); color: Theme.text-secondary; font-size: Theme.font-sm; vertical-alignment: center; horizontal-stretch: 1; }
+                                        Text { text: @tr("minutes, 0 for never"); color: Theme.text-secondary; font-size: Theme.font-sm; vertical-alignment: center; horizontal-stretch: 1; }
                                     }
                                 }
                             }
@@ -1266,7 +1265,7 @@ export component SettingsSheet inherits Rectangle {
                                 }
                             }
                             Rule { }
-                            Heading { text: @tr("EDIT IN"); }
+                            Heading { text: @tr("Edit in").to-uppercase(); }
                             VerticalLayout {
                                 padding-left: root.indent;
                                 spacing: root.row-gap;
@@ -1444,6 +1443,7 @@ export component SettingsSheet inherits Rectangle {
                                         }
                                     }
                                 }
+                            }
                             // Each wrapping text has its own width, as the keys' rows
                             // have, so a wrapped line counts in the category's height
                             // and the note at the foot stays in reach.
@@ -1457,7 +1457,6 @@ export component SettingsSheet inherits Rectangle {
                                     color: Theme.text-muted;
                                     wrap: word-wrap;
                                 }
-                            }
                             }
                         }
                         keys := VerticalLayout {
@@ -1554,7 +1553,7 @@ export component SettingsSheet inherits Rectangle {
                                 HorizontalLayout {
                                     spacing: Theme.space-2;
                                     // About: the version row
-                                    Text { text: @tr("Current version"); color: Theme.text; font-size: Theme.font-sm; }
+                                    Text { text: @tr("Version"); width: root.label-w; color: Theme.text; font-size: Theme.font-sm; }
                                     version-text := Text { text: root.version; font-size: Theme.font-sm; color: Theme.text-secondary; horizontal-stretch: 1; }
                                 }
                                 VerticalLayout {
