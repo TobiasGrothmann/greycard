@@ -27,6 +27,44 @@ use crate::{App, Pt, Shared, State, WORKER};
 // export with no window picks the same file.
 pub(crate) use greycard_engine::ai::{Step, edge_offer, step};
 
+/// The ellipse a round shape's two radii make as the view shows them:
+/// its turn in degrees, then its half axes, the first the one nearer
+/// the first radius. Square to each other on the view, as a turn
+/// leaves them, the radii are the axes. A stretch, a shear, or a
+/// keystone leans one into the other, and the axes are those of the
+/// ellipse the two are conjugate radii of, which runs through both
+/// handles.
+fn ellipse_of(a: (f32, f32), b: (f32, f32)) -> (f32, f32, f32) {
+    let (la, lb) = (a.0.hypot(a.1), b.0.hypot(b.1));
+    if (a.0 * b.0 + a.1 * b.1).abs() <= 1e-4 * la * lb {
+        return (a.1.atan2(a.0).to_degrees(), la, lb);
+    }
+    // The radii as a matrix's columns, times its transpose: the axes
+    // are that product's own directions, their lengths its values'
+    // roots.
+    let (xx, xy, yy) = (
+        a.0 * a.0 + b.0 * b.0,
+        a.0 * a.1 + b.0 * b.1,
+        a.1 * a.1 + b.1 * b.1,
+    );
+    let turn = 0.5 * (2.0 * xy).atan2(xx - yy);
+    let (mid, spread) = ((xx + yy) / 2.0, ((xx - yy) / 2.0).hypot(xy));
+    let (long, short) = ((mid + spread).sqrt(), (mid - spread).max(0.0).sqrt());
+    let (s, c) = turn.sin_cos();
+    let (along, across) = (a.0 * c + a.1 * s, a.1 * c - a.0 * s);
+    if along.abs() >= across.abs() {
+        let turn = if along < 0.0 {
+            turn + std::f32::consts::PI
+        } else {
+            turn
+        };
+        (turn.to_degrees(), long, short)
+    } else {
+        let quarter = std::f32::consts::FRAC_PI_2.copysign(across);
+        ((turn + quarter).to_degrees(), short, long)
+    }
+}
+
 /// The chosen shape's handles and outline on the view, at every frame.
 ///
 /// None until the open frame's size is known ([`source_known`]).
@@ -76,9 +114,7 @@ pub(crate) fn show_shape(st: &State, app: &App, edit: &Edit) {
             let (cx, cy) = (handles[0].x, handles[0].y);
             let (ax, ay) = (handles[1].x - cx, handles[1].y - cy);
             let (bx, by) = (handles[3].x - cx, handles[3].y - cy);
-            angle = ay.atan2(ax).to_degrees();
-            rx = (ax * ax + ay * ay).sqrt();
-            ry = (bx * bx + by * by).sqrt();
+            (angle, rx, ry) = ellipse_of((ax, ay), (bx, by));
         }
         Shape::Brush { .. }
         | Shape::Subject {}
@@ -1282,6 +1318,53 @@ pub(crate) fn tool_in_hand(st: &mut State, app: &App) {
     app.set_show_mask(true);
 }
 
+/// Whatever is in hand on the picture put down: a shape being placed,
+/// a part's picking, a repair tool, and a dropper. The one owner of
+/// the picture's pointer tool: Esc and `stop-placing` come here, and
+/// every tool taken up comes here first, so that two are never in
+/// hand at once (the viewport gives a dropper the press over the
+/// others). The crop's tools are the Crop tab's alone, and a tab
+/// change puts the rest down. Whether a develop is due: the
+/// defringe's dropper had its pass off so it could see the fringes,
+/// and putting it down puts the pass back.
+#[must_use]
+pub(crate) fn put_down(st: &mut State, app: &App) -> bool {
+    settle_brush_row(st, app);
+    if st.develop.placing.take().is_some() || st.develop.choosing.is_some() {
+        app.set_placing("".into());
+        crate::panel::deliver::drop_hint(app, st);
+    }
+    crate::panel::parts::dismissed(st);
+    crate::panel::parts::stopped(st);
+    // A repair tool put down mid-stroke: the patch the press began
+    // goes with it, never developed, and none is left chosen.
+    if let Some(i) = st.develop.patch_stroke.take()
+        && i < st.develop.edit.retouch.patches.len()
+    {
+        st.develop.edit.retouch.patches.remove(i);
+        app.set_patch(-1);
+    }
+    if st.develop.retouching.take().is_some() {
+        app.set_retouch_mode("".into());
+        crate::panel::deliver::drop_hint(app, st);
+        crate::panel::retouch::show_patches(st, &st.develop.edit, app);
+    }
+    crate::panel::viewport::dropper_down(st, app)
+}
+
+/// The panel's target moved from `was`: a dropper taken up for that
+/// mask goes with it, as a shape in hand does, and any other whose
+/// button the panel no longer shows. Whether a develop is due
+/// ([`crate::panel::viewport::dropper_down`]).
+#[must_use]
+fn dropper_retargeted(st: &mut State, app: &App, was: Option<usize>) -> bool {
+    if was.is_some() && was != st.develop.target {
+        crate::panel::viewport::dropper_down(st, app)
+    } else {
+        crate::panel::viewport::dropper_off_panel(st, app)
+    }
+}
+
 /// A panel control has changed with a mask chosen: if it was one of the
 /// mask's look sliders, or its Opacity, and the overlay is showing, the
 /// overlay goes off so the edit is seen. Shape and range controls leave
@@ -1430,11 +1513,17 @@ pub(crate) fn install(app: &App, state: &Rc<Shared>, worker: &Rc<Worker>) {
             crate::panel::landscape::stopped(&mut st);
             let edit = read_edit(&app, &st.develop.edit, st.develop.target);
             st.develop.edit = edit;
+            let was = st.develop.target;
             let target = (i > 0).then(|| i as usize - 1);
             st.develop.target = target.filter(|&t| t < st.develop.edit.adjustments.len());
+            let develop = dropper_retargeted(&mut st, &app, was);
             app.set_component(0);
             show_edit(&st, &st.develop.edit, &app, st.develop.target);
             crate::panel::parts::rearm(&mut st, &app);
+            drop(st);
+            if develop {
+                app.invoke_develop_changed();
+            }
             app.window().request_redraw();
         });
     }
@@ -1459,6 +1548,7 @@ pub(crate) fn install(app: &App, state: &Rc<Shared>, worker: &Rc<Worker>) {
             if tab == "Masks" {
                 depth_offered_now(&mut st, &app);
             }
+            let was = st.develop.target;
             if tab != "Masks" {
                 if st.develop.placing.take().is_some() || st.develop.choosing.is_some() {
                     app.set_placing("".into());
@@ -1480,12 +1570,18 @@ pub(crate) fn install(app: &App, state: &Rc<Shared>, worker: &Rc<Worker>) {
                 crate::panel::retouch::show_patches(&st, &st.develop.edit, &app);
                 crate::panel::deliver::drop_hint(&app, &mut st);
             }
+            // A dropper goes as they do: off a tab without its button,
+            // and with the mask it was taken up for.
+            let develop = dropper_retargeted(&mut st, &app, was);
             // Back on Masks with a Part on this picture asking which
             // person: its mask chosen, and the picking armed.
             let asking = (tab == "Masks")
                 .then(|| crate::panel::parts::asking_mask(&st))
                 .flatten();
             drop(st);
+            if develop {
+                app.invoke_develop_changed();
+            }
             if let Some(i) = asking {
                 app.set_panel_tab(tab.clone());
                 app.invoke_target_changed(i as i32 + 1);
@@ -1524,14 +1620,19 @@ pub(crate) fn install(app: &App, state: &Rc<Shared>, worker: &Rc<Worker>) {
                 look: Look::default(),
                 opacity: 1.0,
             });
+            let was = st.develop.target;
             st.develop.target = Some(st.develop.edit.adjustments.len() - 1);
             st.develop.fresh_mask = Some(id);
             if st.develop.placing.take().is_some() {
                 app.set_placing("".into());
             }
+            let develop = dropper_retargeted(&mut st, &app, was);
             app.set_component(0);
             show_edit(&st, &st.develop.edit, &app, st.develop.target);
             drop(st);
+            if develop {
+                app.invoke_develop_changed();
+            }
             app.invoke_view_changed();
         });
     }
@@ -1640,6 +1741,10 @@ pub(crate) fn install(app: &App, state: &Rc<Shared>, worker: &Rc<Worker>) {
                     }
                 }
             }
+            // The shape taken up: whatever else was in hand (a
+            // dropper above all, which the viewport would give the
+            // press to) goes down first.
+            let develop = put_down(&mut st, &app);
             // A brush's strokes take from the mask by its own row, so a
             // new one asked for under Subtract is a brush joined by Add
             // with that row on Subtract: one row, one meaning. Any other
@@ -1667,6 +1772,10 @@ pub(crate) fn install(app: &App, state: &Rc<Shared>, worker: &Rc<Worker>) {
             app.set_placing_into(true);
             app.set_placing(kind.clone());
             crate::panel::deliver::show_hint(&app, &mut st, &hint);
+            drop(st);
+            if develop {
+                app.invoke_develop_changed();
+            }
         });
     }
     {
@@ -1676,37 +1785,9 @@ pub(crate) fn install(app: &App, state: &Rc<Shared>, worker: &Rc<Worker>) {
                 return;
             };
             let mut st = state.borrow_mut();
-            settle_brush_row(&mut st, &app);
-            if st.develop.placing.take().is_some() || st.develop.choosing.is_some() {
-                app.set_placing("".into());
-                crate::panel::deliver::drop_hint(&app, &mut st);
-            }
-            crate::panel::parts::dismissed(&mut st);
-            crate::panel::parts::stopped(&mut st);
-            // A repair tool put down mid-stroke: the patch the press
-            // began goes with it, never developed, and none is left
-            // chosen.
-            if let Some(i) = st.develop.patch_stroke.take()
-                && i < st.develop.edit.retouch.patches.len()
-            {
-                st.develop.edit.retouch.patches.remove(i);
-                app.set_patch(-1);
-            }
-            if st.develop.retouching.take().is_some() {
-                app.set_retouch_mode("".into());
-                crate::panel::deliver::drop_hint(&app, &mut st);
-                crate::panel::retouch::show_patches(&st, &st.develop.edit, &app);
-            }
-            st.develop.picking = None;
-            let was_defringe = app.get_picking() == "Defringe";
-            if !app.get_picking().is_empty() {
-                app.set_picking("".into());
-                crate::panel::deliver::drop_hint(&app, &mut st);
-            }
-            // The defringe's dropper had the pass switched off so it
-            // could see the fringes; putting it down puts it back.
-            if was_defringe {
-                drop(st);
+            let develop = put_down(&mut st, &app);
+            drop(st);
+            if develop {
                 app.invoke_develop_changed();
             }
         });
@@ -2122,11 +2203,12 @@ pub(crate) fn install(app: &App, state: &Rc<Shared>, worker: &Rc<Worker>) {
         });
     }
     {
-        let (state, app_weak) = (state.clone(), app.as_weak());
+        let (state, app_weak, worker) = (state.clone(), app.as_weak(), worker.clone());
         app.on_place_dragged(move |x, y| {
             let Some(app) = app_weak.upgrade() else {
                 return;
             };
+            crate::panel::edit::drawing(&worker);
             let mut st = state.borrow_mut();
             let at = view_to_source(&st, &app, x, y);
             if crate::panel::painted::dragged(&mut st, at, MIN_STEP * 4.0) {
@@ -2423,11 +2505,12 @@ pub(crate) fn install(app: &App, state: &Rc<Shared>, worker: &Rc<Worker>) {
         });
     }
     {
-        let (state, app_weak) = (state.clone(), app.as_weak());
+        let (state, app_weak, worker) = (state.clone(), app.as_weak(), worker.clone());
         app.on_mask_dragged(move |_, dx, dy, alt, shift| {
             let Some(app) = app_weak.upgrade() else {
                 return;
             };
+            crate::panel::edit::drawing(&worker);
             let mut st = state.borrow_mut();
             // Shift as this move read it: a hold taken or let go in the
             // drag acts from here on, the press's read its start.

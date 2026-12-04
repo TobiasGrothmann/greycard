@@ -7,9 +7,20 @@ design note behind it.
 
 ### Develop
 
+- **PERSPECTIVE** has a **Stretch** and a **Shear**, to give a building its own proportions back
+  after a strong correction. Thanks to @TobiasGrothmann (PR 336, discussion 149,
+  [§803](https://github.com/jessolmstead/greycard/blob/master/docs/notes/803-a-stretch-and-a-shear-beside-the-tilts.md))!
+- After **Edit in** hands a raw to a tool such as DxO PureRAW, the DNG or TIFF the tool writes
+  comes back beside the raw. Thanks to @jcl4e (PR 323)!
+- The Color Grading wheels' and the Tint ring's markers are drawn smooth and sharp at every size.
+  Thanks to @fmontagut (PR 342,
+  [§804](https://github.com/jessolmstead/greycard/blob/master/docs/notes/804-wheel-markers-drawn-as-vectors.md))!
 - The crop's **Aspect** list has 7:5 and 16:10, and the **Portrait** switch shows the ratio
   it holds and says what a click makes it. Thanks to @christianheussy (PR 356, issue 280,
   [§794](https://github.com/jessolmstead/greycard/blob/master/docs/notes/794-crop-aspects-7-5-and-16-10.md))!
+- **Find a lens** lists its matches as you type, best first, and finds a lens by
+  its maker or another name. Thanks to @fmontagut (PR 347,
+  [§795](https://github.com/jessolmstead/greycard/blob/master/docs/notes/795-find-a-lens-shows-its-matches.md))!
 - Capture sharpening starts at 10 iterations, not 20, so fine texture
   such as wool or foliage is less crunchy; photos already developed keep 20
   ([§784](https://github.com/jessolmstead/greycard/blob/master/docs/notes/784-the-sharpen-starts-at-ten.md)).
@@ -66,6 +77,8 @@ design note behind it.
 
 ### Export
 
+- An export with **Metadata** at **All** or **No edit** carries the frame's star rating and color label,
+  as `xmp:Rating` and `xmp:Label` (issue 373).
 - An export of a Nikon raw keeps the capture time's zone when the camera
   recorded it only in its own World Time setting (issue 326).
 - **ProPhoto RGB** joins the export color spaces, and **From a
@@ -144,6 +157,9 @@ design note behind it.
 
 ### Speed
 
+- While a slider or a brush moves, prefetches, saved thumbnails, and other frames' previews wait,
+  so the drag has the graphics card to itself
+  ([§801](https://github.com/jessolmstead/greycard/blob/master/docs/notes/801-background-work-stands-aside-for-a-drag.md), issue 372).
 - A develop stops when a newer request has no use for it, and an
   export stops at its cancel, where both used to run to the end.
 - An open frame takes less of the GPU's memory: about 400 MB less at
@@ -165,6 +181,27 @@ design note behind it.
 
 ### Fixes
 
+- With **Black & White** on, a lowered Red or Orange weight darkens skin evenly, no longer in
+  blotches; edits with weights set render a little differently
+  ([§802](https://github.com/jessolmstead/greycard/blob/master/docs/notes/802-a-black-and-white-weight-read-from-a-wide-mean.md), issue 369).
+- A Lightroom catalog import carries the crop of a frame that was only cropped, and a catalog
+  with no folders says so (issues 268 and 368).
+- After Lightroom has quit, importing its catalog in place no longer reads as refused: the
+  note says the import can go ahead (issue 368).
+- The library's background reads are capped in memory, and a share that drops for a moment no
+  longer leaves frames marked unreadable
+  ([§800](https://github.com/jessolmstead/greycard/blob/master/docs/notes/800-a-buffer-the-length-of-its-file.md), issue 251).
+- A long brush stroke for heal, clone, or fill develops in a fraction of a second, not minutes, and a
+  fill too large for the card is refused at once
+  ([§799](https://github.com/jessolmstead/greycard/blob/master/docs/notes/799-a-strokes-region-in-the-strokes-own-time.md), issue 310).
+- A Panasonic or Olympus raw naming its lens only in the maker note now gets its correction
+  and its export's lens; existing edits of such frames gain the correction
+  ([§798](https://github.com/jessolmstead/greycard/blob/master/docs/notes/798-a-lens-named-only-in-the-maker-note.md), issue 343).
+- A dropper left on (Curves, White balance, the mixer) no longer takes the click meant for a
+  brush, a mask shape, or a repair tool; taking up any tool puts the last one down (issue 363).
+- **Defringe**'s Radius and a fixed capture sharpen radius reach as far on an OM System or
+  Olympus High Res Shot as on a single frame (issue 355,
+  [§796](https://github.com/jessolmstead/greycard/blob/master/docs/notes/796-a-radius-in-the-sensors-pixels.md)).
 - A tile no longer keeps its old picture after another app's save, an edit, or a finished
   copy when the list regroups before the new one arrives.
 - On Linux under Wayland, `WGPU_BACKEND=gl` in the environment no longer stops the window

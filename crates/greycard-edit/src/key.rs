@@ -57,7 +57,10 @@ use crate::mask::{LandscapeGroup, Shape};
 /// 7: a channel whose noise line shows no slope, or under half the
 /// others', is raised to half the sensor's, which the hot-pixel
 /// repair, the dual threshold, and both denoisers read, 2026-11-30.
-pub const DEVELOP_RECIPE: u32 = 7;
+/// 8: a Panasonic's or an Olympus's lens read from its maker note,
+/// which a Lens section at its default ("From the file") now matches
+/// and corrects, 2026-12-03.
+pub const DEVELOP_RECIPE: u32 = 8;
 
 /// The [`crate::PROCESS`] the key was last raised for. A state's
 /// process is not in the key while one exists; a new one renders
@@ -74,8 +77,10 @@ pub const DEVELOP_RECIPE: u32 = 7;
 /// recipes (0x8007 and 0x8008): the sharpen is past the masks' tap, so
 /// no raster moves. 4: a monochrome DNG's bad-pixel lists, by
 /// `dng-decode-2`. 5: the capture sharpen's radius on an X-Trans
-/// mosaic, by the engine's recipes (0x8009 and 0x800a), as at 3.
-pub const PROCESS_KEYED: u32 = 5;
+/// mosaic, by the engine's recipes (0x8009 and 0x800a), as at 3. 6: the
+/// black and white's weights read over a stretch of hue from a wide
+/// mean, by the engine's recipes (0x800b and 0x800c): the finish alone.
+pub const PROCESS_KEYED: u32 = 6;
 
 /// The processes re-keyed by [`greycard_core::decode::DNG_DECODE`]
 /// rather than a recipe, each with the version raised for it: the

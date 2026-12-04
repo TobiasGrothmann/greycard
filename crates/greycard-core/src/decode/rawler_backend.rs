@@ -16,6 +16,7 @@ use ::rawler::{CFA, Orientation as RawlerOrientation, RawImage, RawImageData};
 pub use ::rawler::decoders::RawMetadata;
 
 use super::Decoder;
+use super::buffers::{Filled, Permit, Taken};
 use crate::error::{Error, Result};
 use crate::raw::{
     BlackDeltas, Calibration, CfaColor, CfaPattern, DngTags, LevelPattern, Levels, Mosaic,
@@ -596,7 +597,7 @@ fn preview_counted(path: &Path, want: PreviewSize) -> Result<(Preview, u64)> {
     let mut tried = 0;
     match read_preview_ends(path) {
         Ok(Some((buf, read))) => {
-            let source = RawSource::new_from_shared_vec(std::sync::Arc::new(buf)).with_path(path);
+            let source = buf.source().with_path(path);
             match guarded(|| None, || preview_source(&source, false, want)) {
                 Ok(Some(found)) => return Ok((Some(found), read)),
                 Ok(None) => log::debug!("{}: no preview from its ends; read whole", path.display()),
@@ -950,7 +951,7 @@ fn dng_preview_of(
 /// them and the preview's sample, a RAF's its head through its JPEG,
 /// a 3FR's its directories ([`super::sparse::fetch_metadata`]) and the
 /// JPEG in IFD0's strip: 3 MB of a 100-megapixel body's 213 MB.
-fn read_preview_ends(path: &Path) -> std::io::Result<Option<(Vec<u8>, u64)>> {
+fn read_preview_ends(path: &Path) -> std::io::Result<Option<(Filled, u64)>> {
     let ext = path
         .extension()
         .and_then(|e| e.to_str())
@@ -965,7 +966,7 @@ fn read_preview_ends(path: &Path) -> std::io::Result<Option<(Vec<u8>, u64)>> {
             let Some((mut buf, read)) = read_ends_of(&mut file, len, head, CR3_TAIL)? else {
                 return Ok(None);
             };
-            let Some((at, size)) = cr3_preview_at(&buf) else {
+            let Some((at, size)) = cr3_preview_at(buf.as_slice()) else {
                 return Ok(None);
             };
             if at.checked_add(size).is_none_or(|end| end > len) {
@@ -978,15 +979,15 @@ fn read_preview_ends(path: &Path) -> std::io::Result<Option<(Vec<u8>, u64)>> {
             if from < to {
                 use std::io::{Read, Seek, SeekFrom};
                 file.seek(SeekFrom::Start(from))?;
-                file.read_exact(&mut buf[from as usize..to as usize])?;
+                file.read_exact(buf.write(from as usize..to as usize))?;
             }
-            Ok(Some((buf, read + to.saturating_sub(from))))
+            Ok(Some((buf.into_filled(), read + to.saturating_sub(from))))
         }
         Some("raf") => {
             let Some(end) = raf_jpeg_end(&mut file, len)? else {
                 return Ok(None);
             };
-            read_ends_of(&mut file, len, end, 0)
+            Ok(read_ends_of(&mut file, len, end, 0)?.map(|(buf, read)| (buf.into_filled(), read)))
         }
         Some("3fr") => {
             let Some(mut sparse) = super::sparse::Sparse::new(file, len) else {
@@ -1137,6 +1138,7 @@ fn decode_source(source: &RawSource) -> Result<(RawFrame, RawMetadata)> {
         .map_or((frame.width, frame.height), |c| (c.width, c.height));
     frame.shot.focus_point = focus_point_of(source, area);
     frame.shot.exposure_lift = exposure_lift_of(source);
+    frame.shot.pixels_per_site = pixels_per_site_of(source, area);
     if let Some(stops) = frame.shot.exposure_lift.filter(|s| *s != 0.0) {
         log::info!("exposed {stops:.1} stops under its rendering by its dynamic range");
     }
@@ -1434,6 +1436,40 @@ fn camera_frame_of(source: &RawSource, crop: Option<Rect>) -> Option<crate::raw:
     }
 }
 
+/// The pixels a photosite of a frame the camera merged into more
+/// pixels than its sensor has (`style::merged_sensor_stream`), its
+/// valid `area` over the sensor's; none for every other frame, and for
+/// a file the reader cannot read.
+fn pixels_per_site_of(source: &RawSource, area: (usize, usize)) -> Option<f32> {
+    match super::style::merged_sensor_stream(std::io::Cursor::new(source.buf())) {
+        Ok(Some(sites)) => {
+            let scale = crate::raw::merged_pixels_per_site(area, sites);
+            match scale {
+                Some(s) => log::info!(
+                    "a merge of {}x{} pixels from {}x{} photosites: {s:.4} pixels a photosite",
+                    area.0,
+                    area.1,
+                    sites.0,
+                    sites.1
+                ),
+                None => log::debug!(
+                    "a stacked frame of {}x{} pixels from {}x{} photosites, taken at its pixels",
+                    area.0,
+                    area.1,
+                    sites.0,
+                    sites.1
+                ),
+            }
+            scale
+        }
+        Ok(None) => None,
+        Err(e) => {
+            log::debug!("the merge's photosites: {e}");
+            None
+        }
+    }
+}
+
 /// The camera's focus point of a raw (`focus::focus_stream`) on the
 /// area its develop is cut to; a file the reader cannot read has none.
 fn focus_point_of(source: &RawSource, area: (usize, usize)) -> Option<crate::raw::FocusPoint> {
@@ -1478,6 +1514,7 @@ pub(crate) fn shot_of(metadata: &RawMetadata) -> Shot {
         camera_frame: None,
         focus_point: None,
         exposure_lift: None,
+        pixels_per_site: None,
     }
 }
 
@@ -1498,7 +1535,8 @@ fn exposure_lift_of(source: &RawSource) -> Option<f32> {
 }
 
 /// The decoder's metadata for `source`, with the lens a Pentax DNG
-/// names only in its maker note ([`with_maker_note_lens`]).
+/// names only in its maker note ([`with_maker_note_lens`]), and a
+/// Panasonic's or an Olympus's ([`with_maker_note_lens_name`]).
 fn metadata_of(
     decoder: &dyn ::rawler::decoders::Decoder,
     source: &RawSource,
@@ -1506,8 +1544,45 @@ fn metadata_of(
 ) -> ::rawler::Result<RawMetadata> {
     let mut metadata = decoder.raw_metadata(source, params)?;
     with_maker_note_lens(decoder, source, &mut metadata);
+    with_maker_note_lens_name(&mut metadata, source.buf());
     with_maker_note_zone(&mut metadata, source.buf());
     Ok(metadata)
+}
+
+/// The lens of a Panasonic, Olympus, or OM System raw that names it
+/// only in its maker note ([`super::style::maker_note_lens_stream`]),
+/// put into the metadata as `LensModel`: rawler reads a Panasonic's
+/// lens only from the ids in an RW2's Camera IFD, which the bodies
+/// before it do not write, and an Olympus's only from its own table of
+/// ids, so a lens the table lacks goes unnamed. Put there, such a frame
+/// is what one with the tag is: matched in the lens database with the
+/// Lens section at its default, and named in its exports' EXIF. A
+/// file whose EXIF names a lens, or whose lens rawler found by its id,
+/// keeps that word: the standard tag is what every other reader of the
+/// file sees, and an id looked up is surer than a name. The maker is
+/// left unsaid, since the name alone does not tell it (an Olympus lens
+/// on a Panasonic body is named "OLYMPUS M.17mm F2.8", a Sigma's
+/// "24-70mm F2.8 DG DN | Art 019").
+pub(crate) fn with_maker_note_lens_name(metadata: &mut RawMetadata, buf: &[u8]) {
+    use super::style::Maker;
+    let named = |s: &Option<String>| s.as_deref().is_some_and(|s| !s.trim().is_empty());
+    if metadata.lens.is_some()
+        || named(&metadata.exif.lens_model)
+        || !matches!(
+            Maker::from_make(&metadata.make),
+            Maker::Panasonic | Maker::Olympus | Maker::OmDigital
+        )
+    {
+        return;
+    }
+    match super::style::maker_note_lens_stream(std::io::Cursor::new(buf)) {
+        Ok(Some(name)) => {
+            log::debug!("lens {name} from the maker note");
+            metadata.exif.lens_model = Some(name);
+        }
+        Ok(None) => {}
+        Err(e) => log::debug!("the maker note's lens: {e}"),
+    }
 }
 
 /// The capture's zone of a Nikon that keeps it only in its maker
@@ -2778,11 +2853,176 @@ mod tests {
         m
     }
 
+    /// A body's metadata as rawler gives it, its EXIF naming the lens
+    /// `exif` or none, after ours have read the raw `file`.
+    fn lensed(make: &str, file: &[u8], exif: Option<&str>) -> RawMetadata {
+        let mut m = RawMetadata {
+            exif: ::rawler::exif::Exif {
+                lens_model: exif.map(str::to_string),
+                focal_length: Some(::rawler::formats::tiff::Rational::new(17, 1)),
+                ..Default::default()
+            },
+            make: make.into(),
+            model: "a body".into(),
+            ..Default::default()
+        };
+        with_maker_note_lens_name(&mut m, file);
+        m
+    }
+
+    /// A Panasonic, Olympus, or OM System raw that names its lens only
+    /// in the maker note has it as `LensModel`, and so in its shot,
+    /// whatever the lens; the maker is not guessed.
+    #[test]
+    fn a_lens_named_only_in_the_maker_note_is_the_frames_lens() {
+        use crate::decode::style::tests::{orf_lensed, rw2_lensed};
+        let name = "OLYMPUS M.17mm F2.8";
+        for (make, file) in [
+            ("Panasonic", rw2_lensed(name.as_bytes())),
+            (
+                "OM Digital Solutions",
+                orf_lensed("OM Digital Solutions", name.as_bytes()),
+            ),
+            (
+                "Olympus",
+                orf_lensed("OLYMPUS CORPORATION", name.as_bytes()),
+            ),
+        ] {
+            let m = lensed(make, &file, None);
+            assert_eq!(m.exif.lens_model.as_deref(), Some(name), "{make}");
+            let shot = shot_of(&m);
+            assert_eq!(shot.lens_model.as_deref(), Some(name), "{make}");
+            assert_eq!(shot.lens_make, None, "{make}");
+            // An EXIF that names it in spaces only names nothing.
+            let m = lensed(make, &file, Some("  "));
+            assert_eq!(m.exif.lens_model.as_deref(), Some(name), "{make}");
+        }
+        let leica = rw2_lensed(b"LEICA DG SUMMILUX 15/F1.7");
+        assert_eq!(
+            shot_of(&lensed("Panasonic", &leica, None))
+                .lens_model
+                .as_deref(),
+            Some("LEICA DG SUMMILUX 15/F1.7")
+        );
+    }
+
+    /// Where the EXIF and the maker note name different lenses, the
+    /// EXIF's `LensModel` stands: it is the standard tag every other
+    /// reader of the file sees, and an export never writes over it.
+    /// A lens rawler found by its id stands too. A note that names no
+    /// lens, or names one in junk, adds nothing, and another maker's
+    /// file is not read for one.
+    #[test]
+    fn a_maker_notes_lens_yields_to_the_exif_and_names_nothing_from_junk() {
+        use crate::decode::style::tests::rw2_lensed;
+        let note = rw2_lensed(b"OLYMPUS M.17mm F2.8");
+        let m = lensed("Panasonic", &note, Some("LUMIX G 20/F1.7 II"));
+        assert_eq!(m.exif.lens_model.as_deref(), Some("LUMIX G 20/F1.7 II"));
+        let mut m = lensed("Panasonic", &[], None);
+        m.lens = ::rawler::lens::get_lenses().first().cloned();
+        assert!(m.lens.is_some());
+        with_maker_note_lens_name(&mut m, &note);
+        assert_eq!(m.exif.lens_model, None, "rawler's lens is left as it is");
+        for junk in [&b""[..], b"   ", b"None", b"\x01\x02\xff9"] {
+            let m = lensed("Panasonic", &rw2_lensed(junk), None);
+            assert_eq!(m.exif.lens_model, None, "{junk:?}");
+        }
+        assert_eq!(lensed("Canon", &note, None).exif.lens_model, None);
+        assert_eq!(
+            lensed("Panasonic", &note[..note.len() / 3], None)
+                .exif
+                .lens_model,
+            None
+        );
+        assert_eq!(lensed("Panasonic", b"", None).exif.lens_model, None);
+    }
+
+    /// An export of a frame whose lens came from the maker note names
+    /// it as `LensModel` in its EXIF, as a frame whose own EXIF names
+    /// it does, with no `LensMake`.
+    #[test]
+    fn an_export_of_a_maker_note_lens_names_it() {
+        use crate::decode::style::tests::rw2_lensed;
+        use crate::exif::{NO_RIGHTS, Provenance, Tags};
+        use ::rawler::formats::tiff::GenericTiffReader;
+        use ::rawler::formats::tiff::reader::TiffReader;
+        use ::rawler::tags::{ExifTag, TiffCommonTag};
+
+        let m = lensed("Panasonic", &rw2_lensed(b"OLYMPUS M.17mm F2.8"), None);
+        let provenance = Provenance {
+            metadata: &m,
+            software: "greycard test",
+            width: 2,
+            height: 1,
+            srgb: true,
+            written: None,
+            source_name: None,
+            output: None,
+            edit: None,
+            rights: &NO_RIGHTS,
+        };
+        let mut tiff = std::io::Cursor::new(Vec::new());
+        crate::exif::write_rgb8_tiff_tagged(
+            &mut tiff,
+            2,
+            1,
+            &[0; 6],
+            None,
+            Tags::Provenance(&provenance),
+        )
+        .unwrap();
+        let reader = GenericTiffReader::new_with_buffer(tiff.get_ref(), 0, 0, None).unwrap();
+        let exif = reader
+            .root_ifd()
+            .get_sub_ifd(TiffCommonTag::ExifIFDPointer)
+            .expect("an EXIF directory")
+            .clone();
+        let text = |tag: ExifTag| {
+            exif.get_entry(tag)
+                .and_then(|e| e.value.as_string().cloned())
+        };
+        assert_eq!(
+            text(ExifTag::LensModel).as_deref(),
+            Some("OLYMPUS M.17mm F2.8")
+        );
+        assert_eq!(text(ExifTag::LensMake), None);
+    }
+
     fn zones(m: &RawMetadata) -> (Option<&str>, Option<&str>) {
         (
             m.exif.offset_time_original.as_deref(),
             m.exif.offset_time_digitized.as_deref(),
         )
+    }
+
+    /// A High Res Shot's pixels a photosite are its valid area over its
+    /// body's sensor: 8160 by 6120 from an OM-3's 5184 by 3888 is
+    /// 1.574; a Live ND, stacked into the sensor's own pixels, and a
+    /// single frame are taken at their pixels.
+    #[test]
+    fn a_high_res_shot_has_more_pixels_than_photosites() {
+        use crate::decode::style::tests::orf_stacked;
+        let om = "OM Digital Solutions";
+        let merge = orf_stacked(om, "OM-3", Some([11, 12]));
+        let scale = pixels_per_site_of(&RawSource::new_from_slice(&merge), (8160, 6120));
+        assert_eq!(scale, Some(8160.0 / 5184.0));
+        assert!((scale.unwrap() - 1.574).abs() < 1e-3);
+        assert_eq!(
+            pixels_per_site_of(&RawSource::new_from_slice(&merge), (5184, 3888)),
+            None
+        );
+        // A tripod's merge, a few pixels over twice the sensor, is 2;
+        // one a hundredth and more over is taken at its pixels.
+        let tripod = orf_stacked(om, "OM-1", Some([8, 8]));
+        let at = |area| pixels_per_site_of(&RawSource::new_from_slice(&tripod), area);
+        assert_eq!(at((10368, 7776)), Some(2.0));
+        assert_eq!(at((10400, 7800)), Some(2.0));
+        assert_eq!(at((10480, 7860)), None);
+        let single = orf_stacked(om, "OM-3", Some([0, 0]));
+        assert_eq!(
+            pixels_per_site_of(&RawSource::new_from_slice(&single), (5184, 3888)),
+            None
+        );
     }
 
     /// A Nikon that keeps its zone only in the maker note's World Time
@@ -5617,7 +5857,7 @@ fn probe_and_mosaic_with(path: &Path, ends: Ends) -> Result<(Probe, MosaicRead, 
     let mut tried = 0;
     match read_ends(path, ends) {
         Ok(Some((buf, read))) => {
-            let source = RawSource::new_from_shared_vec(std::sync::Arc::new(buf)).with_path(path);
+            let source = buf.source().with_path(path);
             match guarded(|| None, || probe_and_mosaic_source(&source, path)) {
                 Ok((probe, Ok(m))) => return Ok((probe, m, read)),
                 Ok((_, Err(e))) => {
@@ -5727,7 +5967,7 @@ fn index_read_with(path: &Path, fetch: Pieces) -> Result<(IndexRead, u64)> {
     let rating = super::rating::read(&mut sparse);
     let (buf, tried) = sparse.into_parts();
     let buf = std::sync::Arc::new(buf);
-    let source = RawSource::new_from_shared_vec(buf.clone()).with_path(path);
+    let source = buf.source().with_path(path);
     // As the decode takes the frame: not where the decoder says it
     // develops another size than the note's valid area
     // (`decode::camera_frame_path` says why).
@@ -5771,8 +6011,18 @@ fn index_read_with(path: &Path, fetch: Pieces) -> Result<(IndexRead, u64)> {
         || {
             let (source, read) = if whole {
                 crate::kept::keep_raw(path, &buf);
-                (source, 0)
+                (
+                    Whole {
+                        source,
+                        _permit: Permit::none(),
+                    },
+                    0,
+                )
             } else {
+                // The pieces' buffer let go before the whole is read,
+                // so this thread holds one buffer at a time.
+                drop(source);
+                drop(buf);
                 read_whole(path)?
             };
             let (probe, described) = probe_and_mosaic_source(&source, path)?;
@@ -5944,7 +6194,7 @@ fn mosaic_with(path: &Path, ends: Ends) -> Result<(Option<Mosaic>, u64)> {
     let mut tried = 0;
     match read_ends(path, ends) {
         Ok(Some((buf, read))) => {
-            let source = RawSource::new_from_shared_vec(std::sync::Arc::new(buf)).with_path(path);
+            let source = buf.source().with_path(path);
             match guarded(|| None, || mosaic_source(&source, path)) {
                 Ok(Some(m)) => return Ok((Some(m), read)),
                 Ok(None) => log::debug!("{}: no mosaic from its ends; read whole", path.display()),
@@ -6025,13 +6275,30 @@ pub fn maps_under(dir: &Path) -> u64 {
 /// source, and its length: a volume that goes away under it is an
 /// error from `read`, not a SIGBUS. Under [`super::beating_reads`], a
 /// quarter megabyte a read with a beat after each.
-fn read_whole(path: &Path) -> Result<(RawSource, u64)> {
-    let buf = super::read_file(path)?;
+fn read_whole(path: &Path) -> Result<(Whole, u64)> {
+    let (buf, permit) = super::read_file_counted(path)?;
     let len = buf.len() as u64;
     Ok((
-        RawSource::new_from_shared_vec(std::sync::Arc::new(buf)).with_path(path),
+        Whole {
+            source: RawSource::new_from_shared_vec(std::sync::Arc::new(buf)).with_path(path),
+            _permit: permit,
+        },
         len,
     ))
+}
+
+/// A file read whole as rawler's source, and its place at the gate
+/// (`decode::buffers`), given back after the source is dropped.
+struct Whole {
+    source: RawSource,
+    _permit: Permit,
+}
+
+impl std::ops::Deref for Whole {
+    type Target = RawSource;
+    fn deref(&self) -> &RawSource {
+        &self.source
+    }
 }
 
 pub fn probe_path(path: &Path) -> Result<Probe> {
@@ -6097,7 +6364,7 @@ fn probe_ends_counted(path: &Path) -> Result<(Probe, u64)> {
 fn probe_ends_with(path: &Path, ends: Ends) -> Result<(Probe, u64)> {
     not_raw(path)?;
     if let Some(pieces) = crate::kept::kept_raw(path) {
-        let source = RawSource::new_from_shared_vec(pieces).with_path(path);
+        let source = pieces.source().with_path(path);
         match guarded(|| None, || probe_source(&source)) {
             Ok(probe) => return Ok((probe, 0)),
             Err(e) => log::debug!("{}: from its pieces kept: {e}; read again", path.display()),
@@ -6107,7 +6374,7 @@ fn probe_ends_with(path: &Path, ends: Ends) -> Result<(Probe, u64)> {
     let mut tried = 0;
     match read_ends(path, ends) {
         Ok(Some((buf, read))) => {
-            let source = RawSource::new_from_shared_vec(std::sync::Arc::new(buf)).with_path(path);
+            let source = buf.source().with_path(path);
             match guarded(|| None, || probe_source(&source)) {
                 Ok(probe) => return Ok((probe, read)),
                 Err(e) => log::debug!("{}: from its ends: {e}; read whole", path.display()),
@@ -6151,13 +6418,13 @@ type Ends = fn(&Path, &mut std::fs::File, u64) -> std::io::Result<Option<(u64, u
 /// The head and the tail of `path` in a buffer of its length, the gap
 /// zeroed, and the bytes read; `None` for a format read whole, or a
 /// file whose ends would be the whole of it anyway.
-fn read_ends(path: &Path, ends: Ends) -> std::io::Result<Option<(Vec<u8>, u64)>> {
+fn read_ends(path: &Path, ends: Ends) -> std::io::Result<Option<(Filled, u64)>> {
     let mut file = std::fs::File::open(path)?;
     let len = file.metadata()?.len();
     let Some((head, tail)) = ends(path, &mut file, len)? else {
         return Ok(None);
     };
-    read_ends_of(&mut file, len, head, tail)
+    Ok(read_ends_of(&mut file, len, head, tail)?.map(|(buf, read)| (buf.into_filled(), read)))
 }
 
 /// [`probe_path`] and [`stance_path`] in one read of the file, from its
@@ -6222,7 +6489,7 @@ fn probe_and_stance_with(
     // file ([`crate::kept`]): the metadata and the image's description
     // are in them, so they give what the ends or the whole file give.
     if let Some(pieces) = crate::kept::kept_raw(path) {
-        let source = RawSource::new_from_shared_vec(pieces).with_path(path);
+        let source = pieces.source().with_path(path);
         match guarded(|| None, || probe_and_stance_source(&source, path)) {
             Ok((probe, stance)) if stance.1.is_some() => return Ok((probe, stance, 0, None)),
             Ok(_) => log::debug!(
@@ -6241,7 +6508,7 @@ fn probe_and_stance_with(
     match read_pieces(path, pieces) {
         Ok(Some((buf, read))) => {
             let head = head_of(&buf);
-            let source = RawSource::new_from_shared_vec(std::sync::Arc::new(buf)).with_path(path);
+            let source = buf.source().with_path(path);
             match guarded(|| None, || probe_and_stance_said(&source, path)) {
                 Ok((probe, stance, _)) if stance.1.is_some() => {
                     return Ok((probe, stance, read, Some(head)));
@@ -6265,7 +6532,7 @@ fn probe_and_stance_with(
     }
     match read_ends(path, ends) {
         Ok(Some((buf, read))) => {
-            let source = RawSource::new_from_shared_vec(std::sync::Arc::new(buf)).with_path(path);
+            let source = buf.source().with_path(path);
             match guarded(|| None, || probe_and_stance_source(&source, path)) {
                 Ok((probe, stance)) if stance.1.is_some() => {
                     return Ok((probe, stance, tried + read, None));
@@ -6281,7 +6548,7 @@ fn probe_and_stance_with(
     guarded(
         || half_copy_at(path),
         || {
-            let buf = super::read_file(path)?;
+            let (buf, _permit) = super::read_file_counted(path)?;
             let (whole, head) = (buf.len() as u64, head_of(&buf));
             let source = RawSource::new_from_shared_vec(std::sync::Arc::new(buf)).with_path(path);
             probe_and_stance_source(&source, path)
@@ -6293,7 +6560,7 @@ fn probe_and_stance_with(
 /// The file at `path` in a buffer of its length, zeros but for the
 /// pieces `pieces` reads into place, and the bytes read; none for a
 /// format with no pieces known.
-fn read_pieces(path: &Path, pieces: Pieces) -> std::io::Result<Option<(Vec<u8>, u64)>> {
+fn read_pieces(path: &Path, pieces: Pieces) -> std::io::Result<Option<(Filled, u64)>> {
     let file = std::fs::File::open(path)?;
     let len = file.metadata()?.len();
     let Some(mut sparse) = super::sparse::Sparse::new(file, len) else {
@@ -6394,7 +6661,7 @@ fn read_ends_of(
     len: u64,
     head: u64,
     tail: u64,
-) -> std::io::Result<Option<(Vec<u8>, u64)>> {
+) -> std::io::Result<Option<(Taken, u64)>> {
     use std::io::SeekFrom;
     if head.saturating_add(tail) >= len {
         return Ok(None);
@@ -6402,11 +6669,12 @@ fn read_ends_of(
     let Ok(size) = usize::try_from(len) else {
         return Ok(None);
     };
-    let mut buf = vec![0u8; size];
+    // From the pool, all zeros: the gap is never written.
+    let mut buf = super::buffers::global().take(size);
     file.seek(SeekFrom::Start(0))?;
-    file.read_exact(&mut buf[..head as usize])?;
+    file.read_exact(buf.write(0..head as usize))?;
     file.seek(SeekFrom::Start(len - tail))?;
-    file.read_exact(&mut buf[(len - tail) as usize..])?;
+    file.read_exact(buf.write((len - tail) as usize..size))?;
     Ok(Some((buf, head + tail)))
 }
 
