@@ -1365,10 +1365,23 @@ fn click_panel(app: &App, id: &str, option: &str) {
     crate::testing::click_segment(app, id, option);
 }
 
-fn open_editing(app: &App) {
-    app.set_settings_category("Editing".into());
+/// The sheet open at `category`.
+fn open_page(app: &App, category: &str) {
+    app.set_settings_category(category.into());
     app.invoke_settings_asked();
     assert!(app.get_settings_open());
+}
+
+/// The sheet open at Interface, where the canvas, the monitor, and the
+/// soft proof are.
+fn open_interface(app: &App) {
+    open_page(app, "Interface");
+}
+
+/// The sheet open at Export, where the export's format and color, Edit
+/// in, and the author and copyright are.
+fn open_export(app: &App) {
+    open_page(app, "Export");
 }
 
 /// The canvas, the monitor's profile, and the soft proof's profile
@@ -1399,7 +1412,7 @@ fn the_editing_rows_are_the_panels_own_choices() {
     }
     let kept = || crate::panel::startup::remember(&app);
     // The sheet's rows, read back from the settings kept.
-    open_editing(&app);
+    open_interface(&app);
     for (name, shown) in crate::render::CANVAS_NAMES.iter().zip(&shown) {
         click_row(&app, "canvas-row", shown);
         assert_eq!(kept().canvas_color, *name);
@@ -1432,7 +1445,7 @@ fn the_editing_rows_are_the_panels_own_choices() {
     let (at, size) = crate::testing::by_id(&app, "MonitorSection::canvas-swatches");
     crate::testing::click(&app, at.x + 4.0, at.y + size.height / 2.0);
     assert_eq!(kept().canvas_color, crate::render::CANVAS_NAMES[0]);
-    open_editing(&app);
+    open_interface(&app);
     // A row says its option's label, in the window's language: the
     // option is what the settings keep.
     assert_eq!(row_shows(&app, "canvas-row"), shown[0]);
@@ -1503,7 +1516,7 @@ fn the_tick_lets_an_idle_pooled_buffer_go() {
 #[test]
 fn the_editing_choices_are_in_the_file_before_any_close() {
     let (app, _state, _worker, _timer, dir) = kept_window();
-    open_editing(&app);
+    open_interface(&app);
     let canvas = crate::render::CANVAS_NAMES[1];
     // The row's options are the canvases' names in the window's
     // language; the file keeps the name.
@@ -1532,7 +1545,7 @@ fn a_kept_field_outlives_the_next_write_of_the_choices() {
     let mut file = crate::settings::Settings::load();
     file.shared.xmp_sidecars = true;
     file.save();
-    open_editing(&app);
+    open_interface(&app);
     click_row(&app, "monitor-row", "Adobe RGB");
     let file = file_after_a_tick();
     assert_eq!(file.display_profile, "Adobe RGB");
@@ -1552,7 +1565,7 @@ fn a_broken_file_is_kept_aside_and_written_only_after_a_change() {
     assert!(!file.exists());
     choices.write(&app, &state.borrow(), true);
     assert!(!file.exists(), "the close wrote the defaults");
-    open_editing(&app);
+    open_interface(&app);
     click_row(&app, "monitor-row", "Adobe RGB");
     assert_eq!(file_after_a_tick().display_profile, "Adobe RGB");
     assert_eq!(std::fs::read_to_string(&aside).unwrap(), "{ not json");
@@ -1593,7 +1606,7 @@ fn a_file_broken_mid_run_is_kept_aside_by_the_next_change() {
     let (app, _state, _worker, _timer, dir) = kept_window();
     let file = dir.join("settings.json");
     std::fs::write(&file, "{ not json").unwrap();
-    open_editing(&app);
+    open_interface(&app);
     click_row(&app, "monitor-row", "Adobe RGB");
     assert_eq!(file_after_a_tick().display_profile, "Adobe RGB");
     assert_eq!(
@@ -1641,7 +1654,7 @@ fn the_window_is_written_at_the_close_alone() {
     };
     let normal = kept::normal_of((1300, 850), 1.0, Some((40, 30)), Some(&screen));
     kept::observe_as(kept::State::default(), normal);
-    open_editing(&app);
+    open_interface(&app);
     click_row(&app, "monitor-row", "Adobe RGB");
     let file = file_after_a_tick();
     assert_eq!(file.display_profile, "Adobe RGB");
@@ -1667,7 +1680,7 @@ fn the_window_is_written_at_the_close_alone() {
 fn the_export_rows_are_the_export_sheets_own() {
     let (app, _state, _worker) = develop_window();
     let kept = || crate::panel::startup::remember(&app);
-    open_editing(&app);
+    open_export(&app);
     assert_eq!(
         crate::testing::count_id(&app, "SettingsSheet::export-heading"),
         1
@@ -1685,7 +1698,7 @@ fn the_export_rows_are_the_export_sheets_own() {
     assert_eq!(kept().shared.export.format, "TIFF 16-bit");
     assert_eq!(kept().shared.export.space, "Rec.2020");
     app.set_export_open(false);
-    open_editing(&app);
+    open_export(&app);
     assert_eq!(row_shows(&app, "format-row"), crate::tr!("TIFF 16-bit"));
     assert_eq!(row_shows(&app, "space-row"), "Rec.2020");
     // The 8-bit TIFF, on either sheet, is the same choice.
@@ -1698,7 +1711,7 @@ fn the_export_rows_are_the_export_sheets_own() {
     crate::testing::click_segment(&app, "ExportSheet::format-row", "TIFF 8-bit");
     assert_eq!(kept().shared.export.format, "TIFF 8-bit");
     app.set_export_open(false);
-    open_editing(&app);
+    open_export(&app);
     // ProPhoto and the grey spaces are the same choice, on a row of
     // their own.
     let more = [crate::export::Space::ProPhotoRgb]
@@ -1767,7 +1780,7 @@ fn type_into(app: &App, id: &str, text: &str, enter: bool) {
     }
 }
 
-/// The Author and Copyright fields, in Editing alone: typed and
+/// The Author and Copyright fields, in Export alone: typed and
 /// entered, they are the next export's rights; the sheet opened
 /// again shows them; one typed and not entered is taken as the
 /// sheet closes; emptied, it is none.
@@ -1778,7 +1791,7 @@ fn the_author_and_copyright_fields_set_the_exports_rights() {
         app.set_settings_open(false);
         app.set_settings_category(category.into());
         app.invoke_settings_asked();
-        let shown = usize::from(category == "Editing");
+        let shown = usize::from(category == "Export");
         assert_eq!(
             crate::testing::count_id(&app, "SettingsSheet::author-field"),
             shown,
@@ -1791,7 +1804,7 @@ fn the_author_and_copyright_fields_set_the_exports_rights() {
         );
     }
     app.set_settings_open(false);
-    open_editing(&app);
+    open_export(&app);
     assert_eq!(app.get_settings_author(), "");
     assert!(state.borrow().window.rights().is_empty());
 
@@ -1811,7 +1824,7 @@ fn the_author_and_copyright_fields_set_the_exports_rights() {
     app.set_settings_open(false);
     crate::testing::press(&app, slint::platform::Key::Shift);
     app.set_settings_author("stale".into());
-    open_editing(&app);
+    open_export(&app);
     assert_eq!(app.get_settings_author(), "Zoë Ångström; Jo Doe");
     assert_eq!(app.get_settings_copyright(), "© 2026 Zoë Ångström");
 
@@ -1828,7 +1841,7 @@ fn the_author_and_copyright_fields_set_the_exports_rights() {
         assert_eq!(st.window.rights().copyright, None);
         assert_eq!(st.window.author, "Zoë Ångström; Jo Doe");
     }
-    open_editing(&app);
+    open_export(&app);
     assert_eq!(app.get_settings_copyright(), "");
     // Tab goes from Author on to Copyright.
     type_into(&app, "author-field", "Jo Doe", false);
@@ -1844,7 +1857,7 @@ fn the_author_and_copyright_fields_set_the_exports_rights() {
 fn a_sheets_field_takes_every_key() {
     use slint::platform::Key;
     let (app, state, _worker) = develop_window();
-    open_editing(&app);
+    open_export(&app);
     let look = crate::panel::edit::read_look(&app);
     type_into(&app, "author-field", "gGeLx1[]/?c", false);
     for key in [
@@ -1894,7 +1907,7 @@ fn the_author_and_copyright_kept_in_the_file_are_left_out_empty() {
     crate::testing::remove_dir_retry(&dir);
 }
 
-/// The Editing category with the two fields filled, at 150 % and in
+/// The Export category with the two fields filled, at 150 % and in
 /// Spanish and French as in English: the card in the smallest window, the
 /// fields inside the card and wide enough to type in.
 #[test]
@@ -1909,7 +1922,7 @@ fn the_author_and_copyright_rows_fit_at_150_percent_in_french() {
             .set_size(slint::LogicalSize::new(1024.0, 640.0));
         app.set_settings_author("Zoë Ångström; Jo Doe; A Third Author With A Long Name".into());
         app.set_settings_copyright("© 2026 Zoë Ångström, all rights reserved".into());
-        open_editing(&app);
+        open_export(&app);
         crate::testing::settle(&app);
         let done = ElementHandle::find_by_element_id(&app, "SettingsSheet::done")
             .next()

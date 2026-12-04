@@ -567,7 +567,7 @@ export component SettingsSheet inherits Rectangle {
                             padding-right: Theme.space-5 + Theme.scrollbar-band;
                             padding-bottom: Theme.space-2;
                             spacing: root.section-gap;
-                            Heading { text: @tr("APPEARANCE"); }
+                            interface-heading := Heading { text: @tr("APPEARANCE"); }
                             VerticalLayout {
                                 padding-left: root.indent;
                                 spacing: root.row-gap;
@@ -1385,7 +1385,7 @@ export component SettingsSheet inherits Rectangle {
                             padding-right: Theme.space-5 + Theme.scrollbar-band;
                             padding-bottom: Theme.space-2;
                             spacing: root.section-gap;
-                            Heading { text: @tr("DOWNLOADS"); }
+                            models-heading := Heading { text: @tr("DOWNLOADS"); }
                             VerticalLayout {
                                 padding-left: root.indent;
                                 spacing: root.row-gap;
@@ -1399,16 +1399,6 @@ export component SettingsSheet inherits Rectangle {
                                         enabled: root.models-fetch-enabled;
                                         clicked => { root.models-fetch-all(); }
                                     }
-                                }
-                                // Each wrapping text has its own width, as the keys' rows
-                                // have, so a wrapped line counts in the category's height
-                                // and the note at the foot stays in reach.
-                                if root.models-note != "": Text {
-                                    text: root.models-note;
-                                    width: root.models-text-w + root.models-status-w + Theme.space-2;
-                                    font-size: Theme.font-xs;
-                                    color: Theme.text-muted;
-                                    wrap: word-wrap;
                                 }
                             }
                             for line[i] in root.models-lines: model-row := VerticalLayout {
@@ -1454,6 +1444,20 @@ export component SettingsSheet inherits Rectangle {
                                         }
                                     }
                                 }
+                            // Each wrapping text has its own width, as the keys' rows
+                            // have, so a wrapped line counts in the category's height
+                            // and the note at the foot stays in reach.
+                            if root.models-note != "": VerticalLayout {
+                                padding-left: root.indent;
+                                padding-top: root.row-gap - root.section-gap;
+                                Text {
+                                    text: root.models-note;
+                                    width: root.models-text-w + root.models-status-w + Theme.space-2;
+                                    font-size: Theme.font-xs;
+                                    color: Theme.text-muted;
+                                    wrap: word-wrap;
+                                }
+                            }
                             }
                         }
                         keys := VerticalLayout {
