@@ -366,7 +366,8 @@ it is written and joins the stack at the app's first save.
 ### A raw-first tool
 
 A tool that develops raws itself, such as DxO PureRAW, wants the raw
-and not a TIFF. On its row under **Settings > Export > Edit in**, choose **Raw** in place of **TIFF**. **Edit in** then exports
+and not a TIFF. On its row under **Settings > Export > Edit in**,
+choose **Raw** in place of **TIFF**. **Edit in** then exports
 nothing: it starts the app with the raw's own path, and the frame's
 **HISTORY** gets a line, "Sent to" and the app's name, once the app
 has started. A raw app is greyed in the menu for a JPEG, a TIFF, or a

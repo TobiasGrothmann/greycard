@@ -230,8 +230,8 @@ away. See [Culling](culling.md).
 A local root is watched, so a frame added or changed there shows up
 right away. A share (NFS, SMB and the like) can't be watched, so
 greycard looks it over every 10 minutes instead. Change that under
-**NETWORK FOLDERS** in **Settings...**, where **Rescan network
-folders** also turns it off.
+**NETWORK FOLDERS**, **Rescan every**, in **Settings...**, or turn
+**Rescan network folders** off (0 minutes does the same) for never.
 
 If a share stops answering, greycard sets it aside after about three
 seconds and carries on with your other roots. The status line says,
@@ -668,7 +668,7 @@ an offline drive, and a shoot on a NAS without reading each raw over
 the network. An edited frame's pictures of its edit are kept in the
 same cache, beside the camera's.
 
-Both have a size limit under **CACHE** in Settings:
+Both have a size limit under **THUMBNAILS** in Settings:
 
 | Setting | Default | Notes |
 |---|---|---|

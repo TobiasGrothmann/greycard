@@ -355,8 +355,8 @@ started, it runs to the end.
 
 A frame's edit goes into the sidecar it has already, if any. A new
 sidecar goes into the folder's hidden `.greycard` folder when the
-folder has one, and otherwise where **Save edits** in
-[Settings](settings.md#save-edits) puts it.
+folder has one, and otherwise where **Edits go** in
+[Settings](settings.md#edits-go) puts it.
 
 ### Frames you already worked on
 

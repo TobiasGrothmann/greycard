@@ -777,7 +777,7 @@ them. Each shows you its license before it downloads:
   again for its X-Trans network
 
 Each one is downloaded once.
-**Download all** in Settings, AI models downloads the denoiser's tiers with
+**Download all** in Settings, Models downloads the denoiser's tiers with
 every other model this computer runs.
 
 The first time a picture opens, greycard also asks once whether to

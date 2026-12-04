@@ -2,12 +2,11 @@
 
 The Settings sheet holds the choices that belong to your computer
 rather than to a picture, in seven categories down its left side:
-Interface, Library, Editing, Export, AI models, Keys, and About. Click
+Interface, Library, Editing, Export, Models, Keys, and About. Click
 one, or press the up and down arrows or Ctrl+Tab, to show it; Tab goes
-on into its rows. Each category is a few headed groups, the heading in
-capitals with its rows under it. The sheet opens at the category you
-left it at. It also lists
-the lasting choices you make elsewhere: the canvas, the monitor and
+on into its rows. Each category is a few groups, each under a heading
+in capitals. The sheet opens at the category you left it at. It also
+lists the lasting choices you make elsewhere: the canvas, the monitor and
 soft proof profiles, and the export's format and color space. A
 change in either place shows in both. This chapter lists each choice
 in the order the sheet shows it, then where greycard keeps its files.
@@ -74,19 +73,21 @@ Arch, `fonts-noto-cjk` on Debian and Ubuntu,
 `google-noto-sans-cjk-fonts` on Fedora); without it their text shows
 as boxes.
 
-### Canvas
+### Workspace
+
+#### Canvas
 
 The surround behind the picture, **Black**, **Dark grey**, **Mid
 grey**, **Light grey**, or **White**: the same choice as the swatches
 beside **Canvas** in the Develop tab's **MONITOR** section.
 
-### Show actual pixels at 200% and above
+#### Show actual pixels at 200% and above
 
 Off by default: past 100% the picture is magnified smoothly. On, each
 pixel shows as a crisp block at whole zooms (200%, 300%, 400%), as an
 export writes it. See [Develop](develop.md).
 
-### One section open at a time
+#### One section open at a time
 
 Off by default. On, opening a section of the develop panel folds every
 other section of its tab, so the one you are working in has the room.
@@ -97,23 +98,26 @@ pane's sections are not touched. Turning it on folds nothing until the
 next section opens. A section you open by its title is scrolled into
 view as the others fold: all of it if it fits, else from its title.
 
-### Reset section order
+#### Reset section order
 
 Puts the sections of every tab and of the left pane back in their first
 order, after you have dragged them around. It can be pressed once
 something has moved.
 
-### Monitor
+### Color management
+
+#### Monitor
 
 The monitor's color profile, the same choice as the **MONITOR**
 section's, with a chosen file's path and **Choose...** under the row
 when it is **File**.
 
-### Soft proof
+#### Soft proof
 
 The profile and, on the row under it, the intent, **Perceptual** or
-**Relative**, the soft proof shows the picture through: the same choices as the **SOFT
-PROOF** section's, which still turns the proof on and off.
+**Relative**, the soft proof shows the picture through: the same
+choices as the **SOFT PROOF** section's, which still turns the proof
+on and off.
 
 ## Library
 
@@ -133,9 +137,9 @@ does from the folder tree when it is a root or under one: its folders
 as tiles, or everything under it with **With subfolders** on. Under no
 root, the last folder opens.
 
-**Open in**, the row under it, picks the view: **Loupe** (default),
-one frame, or **Library**, the grid. A file you open greycard with opens in the
-Loupe whatever this says.
+**Start view**, the row under it, picks the view: **Loupe** (default),
+one frame, or **Library**, the grid. A file you open greycard with
+opens in the Loupe whatever this says.
 
 ### Show the filter bar
 
@@ -156,14 +160,13 @@ shows that size; the row keeps the one you set.
 
 ### Resize with the wheel
 
-The switch reads **Ctrl+wheel resizes cells** (**⌘+wheel** on a Mac).
 On by default. Turn it off and **Ctrl+wheel** scrolls the grid and the
 lightbox as the wheel alone does, never resizing them. **+** and **−**
 still resize.
 
 ### Sidecars
 
-#### Save edits
+#### Edits go
 
 Where a frame's edit file (its `.gcd`) is written.
 
@@ -206,7 +209,7 @@ with its own rating and its own sidecar, and moving or deleting the raw
 leaves it where it is. The open folder changes at once. See
 [A raw and its camera JPEG](library.md#a-raw-and-its-camera-jpeg).
 
-### Cache
+### Thumbnails
 
 A line each for the thumbnails and for the local previews says how
 many are kept, their size against the limit, and the percentage, such
@@ -217,7 +220,7 @@ line says so instead.
 | Item | Default | What it does |
 |---|---|---|
 | **Clear** | | Empties the cache, the pictures of edited frames included. Each folder's thumbnails are made again when it next opens, and an edited frame's in the background. |
-| **Thumbnails up to** | 300 MB | Room for the grid's and filmstrip's thumbnails, about thirty thousand frames at one size. When full, the ones used longest ago go. 0 turns the cache off. |
+| **Keep up to** | 300 MB | Room for the grid's and filmstrip's thumbnails, about thirty thousand frames at one size. When full, the ones used longest ago go. 0 turns the cache off. |
 | **Previews up to** | 8192 MB | Room for local previews of the frames in your library, about 0.5 MB a frame. They let you cull a shoot on a drive that is unplugged or on a slow network. 0 keeps none. |
 
 A folder you open again fills in at once from the cache, even after you
@@ -227,11 +230,11 @@ move or rename it.
 
 #### Rescan network folders
 
-On by default, **Every** 10 minutes. A library folder on a network
-share can't be watched for changes, so greycard looks it over this
-often instead. Type a whole number of minutes, 1 or more. Turn the
-switch off and a share is looked over only when greycard starts.
-Folders on your own drives are watched and need no rescan.
+On by default, with **Rescan every** at 10 minutes. A library folder
+on a network share can't be watched for changes, so greycard looks it
+over this often instead. Turn the switch off, or type 0 minutes, and a
+share is looked over only when greycard starts. Folders on your own
+drives are watched and need no rescan.
 
 ## Editing
 
@@ -309,7 +312,7 @@ closes; the next export carries them. Empty is none, and the camera's
 own stand. **Metadata: None** writes neither. See [From the command
 line](export.md#from-the-command-line).
 
-## AI models
+## Models
 
 Every model greycard knows, under what it is for (**MASKS**,
 **REMOVE**, **DENOISE**), with its license, its size, and where it
@@ -368,7 +371,7 @@ session to the next:
 
 ## Where greycard keeps its files
 
-Your edits are beside your raws (see [Save edits](#save-edits)). Everything
+Your edits are beside your raws (see [Edits go](#edits-go)). Everything
 else is in these folders. Deleting a cache folder costs only time:
 greycard makes it again, and downloads models again when needed.
 
