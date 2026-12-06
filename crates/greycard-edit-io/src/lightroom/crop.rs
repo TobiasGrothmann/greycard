@@ -521,6 +521,41 @@ fn settle(
     })
 }
 
+/// A stretch or a shear that moves no corner of the plane by this
+/// much or more, in plane pixels, is taken for none. Any value set
+/// raises the sidecar's level ([`greycard_edit::levels`]), and an
+/// older greycard then opens the frame read-only, which the residue
+/// nearly every Upright leaves is not worth for under half a pixel.
+const SNAP: f64 = 0.5;
+
+/// How far `stretch`, percent, moves a corner of a plane of `(pw, ph)`
+/// pixels about its center: the stretched axis reads `1 / (1 + s)` of
+/// what it did, so its half side moves by the difference. We measure
+/// with the tilts and the turn at rest; they scale it by a divisor
+/// near one at the sizes this rule is for.
+fn stretch_moves(stretch: f64, (pw, ph): (f64, f64)) -> f64 {
+    let s = stretch / 100.0;
+    if s >= 0.0 {
+        pw / 2.0 * (1.0 - 1.0 / (1.0 + s))
+    } else {
+        ph / 2.0 * (1.0 - 1.0 / (1.0 - s))
+    }
+}
+
+/// How far `shear`, degrees, moves a corner of a plane of `(pw, ph)`
+/// pixels about its center: each axis leans toward the other by the
+/// tangent, so a corner, a half diagonal out, moves by that share of
+/// it.
+fn shear_moves(shear: f64, (pw, ph): (f64, f64)) -> f64 {
+    shear.to_radians().tan().abs() * pw.hypot(ph) / 2.0
+}
+
+/// `value`, or zero where `moves` says it shifts no corner by
+/// [`SNAP`].
+fn snapped(value: f64, moves: impl Fn(f64) -> f64) -> f64 {
+    if moves(value) < SNAP { 0.0 } else { value }
+}
+
 /// The turn, the tilts, the stretch and the shear of ours that
 /// Lightroom's Transform `matrix` is over `rect`, a rectangle of the
 /// picture it corrected, and the rectangle of that plane `rect` is: the
@@ -590,7 +625,10 @@ fn fit_through(
     let settled = |v: f64| if v.abs() < 1e-4 { 0.0 } else { v };
     let vertical = settled((-fit.row[1] * ph / 2.0).atan().to_degrees());
     let horizontal = settled((fit.row[0] * pw / 2.0).atan().to_degrees());
-    let (stretch, shear) = (settled(fit.stretch), settled(fit.shear));
+    let (stretch, shear) = (
+        snapped(settled(fit.stretch), |s| stretch_moves(s, (pw, ph))),
+        snapped(settled(fit.shear), |s| shear_moves(s, (pw, ph))),
+    );
     if fit.angle.abs() > f64::from(geometry::MAX_ANGLE)
         || vertical.abs() > f64::from(geometry::MAX_TILT)
         || horizontal.abs() > f64::from(geometry::MAX_TILT)
@@ -650,6 +688,18 @@ pub fn place_transform(frame: &Frame, matrix: &Matrix) -> Result<PlacedTransform
         angle: 0.0,
     };
     let (g, c, (sw, sh)) = fit_through(&whole, frame, matrix)?;
+    // The picture Lightroom showed may lie on ours to the edge, and a
+    // stretch or a shear snapped to none can leave it a hair over:
+    // within the half pixel of the snap it is still the frame.
+    let (pw, ph) = if g.turns % 2 == 1 { (sh, sw) } else { (sw, sh) };
+    let (dx, dy) = (SNAP as f32 / pw, SNAP as f32 / ph);
+    let inset = geometry::Crop {
+        x: c.x + dx,
+        y: c.y + dy,
+        w: c.w - 2.0 * dx,
+        h: c.h - 2.0 * dy,
+    };
+    let c = if g.fits(&c, sw, sh) { c } else { inset };
     let frame = if g.fits(&c, sw, sh) {
         let placed = settle(&g, c, true, (sw, sh))?;
         Some((placed.crop, placed.aspect, placed.portrait))
@@ -824,6 +874,9 @@ pub fn turn_onto(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use greycard_edit::Edit;
+    use greycard_edit::geometry::Handle;
+
     use crate::lightroom::transform::product;
     use crate::lightroom::transform::tests::{GUIDED, ends, off_axis};
 
@@ -1388,10 +1441,7 @@ mod tests {
         let (v, h) = tilts(&p);
         assert!(near(v, 0.438, 0.001) && near(h, -0.622, 0.001), "{p:?}");
         let (stretch, shear) = skew(&p);
-        assert!(
-            near(stretch, -0.0015, 0.0005) && near(shear, -0.036, 0.001),
-            "{p:?}"
-        );
+        assert!(stretch == 0.0 && near(shear, -0.036, 0.001), "{p:?}");
         assert_eq!(
             (p.turns, p.aspect, p.portrait, p.drawn_in),
             (0, Aspect::Ratio { w: 1.0, h: 1.0 }, false, false)
@@ -1402,7 +1452,7 @@ mod tests {
         let (_, _, cw, ch) = pixels(&p, (7728.0, 5152.0));
         assert!(near(cw, 4720.9, 0.2) && near(ch, 4720.9, 0.2), "{cw} {ch}");
         let apart = corners_apart(&p, crop, m, f);
-        assert!(apart < 0.05, "{apart}");
+        assert!(apart < 0.1, "{apart}");
 
         // Held level, two level guides and one plumb.
         let (m, crop, held, f) = &frames[2];
@@ -1411,16 +1461,13 @@ mod tests {
         let (v, h) = tilts(&p);
         assert!(near(v, 0.666, 0.001) && near(h, 0.966, 0.001), "{p:?}");
         let (stretch, shear) = skew(&p);
-        assert!(
-            near(stretch, -0.004, 0.0005) && near(shear, -0.124, 0.001),
-            "{p:?}"
-        );
+        assert!(stretch == 0.0 && near(shear, -0.124, 0.001), "{p:?}");
         assert_eq!((p.turns, p.aspect, p.drawn_in), (0, Aspect::Free, false));
         // Lightroom's is 7069 by 3766: the same shape.
         let (_, _, cw, ch) = pixels(&p, (7728.0, 5152.0));
         assert!(near(cw / ch, 7069.0 / 3766.0, 5e-4), "{cw} {ch}");
         let apart = corners_apart(&p, crop, m, f);
-        assert!(apart < 0.05, "{apart}");
+        assert!(apart < 0.1, "{apart}");
 
         // Held on its side, the strongest of the three: a tilt of
         // nearly seven on the slider, which stands as the vertical one
@@ -1478,10 +1525,7 @@ mod tests {
         let (v, h) = tilts(&p);
         assert!(near(v, 0.039, 0.001) && near(h, 0.002, 0.001), "{p:?}");
         let (stretch, shear) = skew(&p);
-        assert!(
-            near(stretch, -0.036, 0.001) && near(shear, 0.001, 0.001),
-            "{p:?}"
-        );
+        assert!(near(stretch, -0.036, 0.001) && shear == 0.0, "{p:?}");
         assert_eq!(
             (p.aspect, p.drawn_in),
             (Aspect::Ratio { w: 1.0, h: 1.0 }, false)
@@ -1490,12 +1534,218 @@ mod tests {
         let (_, _, cw, ch) = pixels(&p, (7728.0, 5152.0));
         assert!(near(cw, 4548.1, 0.2) && near(ch, 4548.1, 0.2), "{cw} {ch}");
         let apart = corners_apart(&p, &crop, &m, &f);
-        assert!(apart < 0.05, "{apart}");
+        assert!(apart < 0.1, "{apart}");
         // Laid with no thought for the Upright, the crop's own angle
         // alone is carried and its corners stand tens of pixels off.
         let plain = place(&crop, true, &f).unwrap();
         assert_eq!((plain.angle, plain.perspective), (-4.76, None));
         assert!(corners_apart(&plain, &crop, &m, &f) > 40.0);
+    }
+
+    /// Lightroom's matrix for a picture whose plane is ours stretched
+    /// by `stretch` percent (negative: taller) and sheared by `shear`
+    /// degrees: the inverse of the geometry's own skew, about the
+    /// center of a frame `(w, h)`, in shares.
+    fn skewed_matrix(stretch: f64, shear: f64, (w, h): (f64, f64)) -> Matrix {
+        let s = stretch / 100.0;
+        let c = shear.to_radians().tan();
+        let (ax, ay) = if s >= 0.0 {
+            (1.0 / (1.0 + s), 1.0)
+        } else {
+            (1.0, 1.0 / (1.0 - s))
+        };
+        let det = ax * ay - c * c;
+        let undone = [
+            [ay / det, -c / det, 0.0],
+            [-c / det, ax / det, 0.0],
+            [0.0, 0.0, 1.0],
+        ];
+        let to = [[w, 0.0, -w / 2.0], [0.0, h, -h / 2.0], [0.0, 0.0, 1.0]];
+        let back = [[1.0 / w, 0.0, 0.5], [0.0, 1.0 / h, 0.5], [0.0, 0.0, 1.0]];
+        product(&back, &product(&undone, &to))
+    }
+
+    /// The level a sidecar of a frame with `g` is written at.
+    fn level_of(g: &Geometry) -> u32 {
+        let mut edit = Edit::default();
+        edit.geometry = g.clone();
+        greycard_edit::levels::write_floor([&edit])
+    }
+
+    #[test]
+    fn a_stretch_or_a_shear_under_half_a_pixel_of_a_corner_is_none() {
+        // The rule's own edge, on a 45 MP frame: a stretch of the wide
+        // way moves a corner by half the width times s / (1 + s), a
+        // shear by half the diagonal times its tangent.
+        let size = (8256.0, 5504.0);
+        let moves = |s: f64| stretch_moves(s, size);
+        assert_eq!(snapped(0.0121, moves), 0.0);
+        assert_eq!(snapped(0.0122, moves), 0.0122);
+        // Taller, the height's half is the one that moves.
+        assert_eq!(snapped(-0.0181, moves), 0.0);
+        assert_eq!(snapped(-0.0182, moves), -0.0182);
+        let moves = |s: f64| shear_moves(s, size);
+        assert_eq!(snapped(0.0057, moves), 0.0);
+        assert_eq!(snapped(-0.0058, moves), -0.0058);
+        // The sign never matters, and a frame's own size does.
+        assert_eq!(snapped(-0.0057, moves), 0.0);
+        assert_eq!(snapped(0.0057, |s| shear_moves(s, (4000.0, 3000.0))), 0.0);
+        assert_eq!(snapped(0.0114, |s| shear_moves(s, (4000.0, 3000.0))), 0.0);
+        assert_eq!(
+            snapped(0.0116, |s| shear_moves(s, (4000.0, 3000.0))),
+            0.0116
+        );
+    }
+
+    #[test]
+    fn a_residue_of_the_read_is_none_and_leaves_the_sidecars_level_alone() {
+        let size = (8256.0, 5504.0);
+        let f = frame(size, Orientation::Normal);
+        let crop = Crop {
+            left: 0.1,
+            top: 0.1,
+            right: 0.9,
+            bottom: 0.9,
+            angle: 0.0,
+        };
+        let carried = |stretch: f64, shear: f64| {
+            let m = skewed_matrix(stretch, shear, size);
+            let p = place_through(&crop, false, &f, &m).unwrap();
+            let apart = corners_apart(&p, &crop, &m, &f);
+            let level = level_of(&p.applied(&Geometry::default()));
+            // Whole, with no crop, it is the same numbers.
+            let alone = place_transform(&f, &m).unwrap();
+            assert_eq!(
+                (alone.perspective.stretch, alone.perspective.shear),
+                skew(&p)
+            );
+            (skew(&p), apart, level)
+        };
+        // The review's test frame had -0.0016 percent and -0.026
+        // degrees: the stretch is a twentieth of a pixel at a corner of
+        // this one, and the shear is nearly three.
+        let ((stretch, shear), apart, level) = carried(-0.0016, 0.0);
+        assert_eq!((stretch, shear, level), (0.0, 0.0, greycard_edit::VERSION));
+        assert!(apart < 0.5, "{apart}");
+        let ((stretch, shear), apart, level) = carried(0.0, 0.004);
+        assert_eq!((stretch, shear, level), (0.0, 0.0, greycard_edit::VERSION));
+        assert!(apart < 0.5, "{apart}");
+        let ((stretch, shear), apart, level) = carried(0.01, -0.005);
+        assert_eq!((stretch, shear, level), (0.0, 0.0, greycard_edit::VERSION));
+        assert!(apart < 1.0, "{apart}");
+        // Over the bound each is kept, as read, at the review's own
+        // tolerance for the corners, and raises the level its field
+        // holds.
+        let ((stretch, shear), apart, level) = carried(-0.02, 0.0);
+        assert!(
+            near(stretch, -0.02, 2e-4) && shear == 0.0,
+            "{stretch} {shear}"
+        );
+        assert_eq!(level, 15);
+        assert!(apart < 0.05, "{apart}");
+        let ((stretch, shear), apart, level) = carried(0.02, 0.0);
+        assert!(
+            near(stretch, 0.02, 2e-4) && shear == 0.0,
+            "{stretch} {shear}"
+        );
+        assert_eq!(level, 15);
+        assert!(apart < 0.05, "{apart}");
+        let ((stretch, shear), apart, level) = carried(0.0, -0.026);
+        assert!(
+            stretch == 0.0 && near(shear, -0.026, 2e-4),
+            "{stretch} {shear}"
+        );
+        assert_eq!(level, 16);
+        assert!(apart < 0.05, "{apart}");
+        // One kept and one not: the frame's own is not touched.
+        let ((stretch, shear), apart, level) = carried(0.004, 0.026);
+        assert!(
+            stretch == 0.0 && near(shear, 0.026, 2e-4),
+            "{stretch} {shear}"
+        );
+        assert_eq!(level, 16);
+        assert!(apart < 0.5, "{apart}");
+    }
+
+    #[test]
+    fn a_crop_laid_past_the_planes_edge_by_a_stretch_can_be_dragged() {
+        // Taller by a third, and the picture drawn a sixth smaller
+        // (a Scale of 83): the crop Lightroom drew over the full
+        // height of its picture is a fifth taller than our plane, and
+        // lies past its top and bottom edges, on the source the
+        // stretch draws out.
+        let size = (6000.0, 4000.0);
+        let f = frame(size, Orientation::Normal);
+        let crop = Crop {
+            left: 0.1,
+            top: 0.0,
+            right: 0.9,
+            bottom: 1.0,
+            angle: 0.0,
+        };
+        let k = 1.0 / 1.2;
+        let smaller = [
+            [k, 0.0, 0.5 * (1.0 - k)],
+            [0.0, k, 0.5 * (1.0 - k)],
+            [0.0, 0.0, 1.0],
+        ];
+        let m = product(&smaller, &skewed_matrix(-33.0, 0.0, size));
+        let p = place_through(&crop, false, &f, &m).unwrap();
+        assert!(near(skew(&p).0, -33.0, 0.01), "{p:?}");
+        assert!(p.crop.y < -0.05 && p.crop.y + p.crop.h > 1.05, "{p:?}");
+        assert!(!p.drawn_in, "{p:?}");
+        let g = p.applied(&Geometry::default());
+        let (sw, sh) = (size.0 as f32, size.1 as f32);
+        assert!(g.fits(&p.crop, sw, sh));
+        let (pw, ph) = g.plane_size(sw, sh);
+        let edges = |c: &geometry::Crop| [c.x, c.y, c.x + c.w, c.y + c.h];
+        for handle in [
+            Handle::TopLeft,
+            Handle::Top,
+            Handle::TopRight,
+            Handle::Right,
+            Handle::BottomRight,
+            Handle::Bottom,
+            Handle::BottomLeft,
+            Handle::Left,
+            Handle::Move,
+        ] {
+            for ratio in [None, Some(p.crop.w * pw / (p.crop.h * ph))] {
+                for (dx, dy) in [
+                    (0.0, 0.0),
+                    (0.02, 0.0),
+                    (-0.02, 0.0),
+                    (0.0, 0.05),
+                    (0.0, -0.05),
+                    (0.3, 0.3),
+                    (-0.3, -0.3),
+                    (0.3, -0.3),
+                    (-0.2, 0.4),
+                ] {
+                    let said = format!("{handle:?} {ratio:?} {dx} {dy}");
+                    let got = g.drag_within(&p.crop, handle, dx, dy, ratio, (sw, sh));
+                    assert!(edges(&got).iter().all(|v| v.is_finite()), "{said}: {got:?}");
+                    assert!(got.w > 0.0 && got.h > 0.0, "{said}: {got:?}");
+                    // Never past the picture.
+                    assert!(g.fits(&got, sw, sh) || got == p.crop, "{said}: {got:?}");
+                    if ratio.is_some() {
+                        continue;
+                    }
+                    // With no shape held, each edge lands between where
+                    // it was and where the drag put it, which a jump
+                    // would not.
+                    let asked = p.crop.dragged(handle, dx, dy, None, pw, ph);
+                    for ((was, want), now) in edges(&p.crop)
+                        .into_iter()
+                        .zip(edges(&asked))
+                        .zip(edges(&got))
+                    {
+                        let (lo, hi) = (was.min(want) - 1e-3, was.max(want) + 1e-3);
+                        assert!((lo..=hi).contains(&now), "{said}: {got:?}");
+                    }
+                }
+            }
+        }
     }
 
     #[test]
@@ -1541,7 +1791,7 @@ mod tests {
             "{l:?}"
         );
         assert!(
-            near(l.perspective.stretch, -0.004, 0.0005) && near(l.perspective.shear, -0.124, 0.001),
+            l.perspective.stretch == 0.0 && near(l.perspective.shear, -0.124, 0.001),
             "{l:?}"
         );
         // This Upright's whole picture lies on ours, no blank beside
@@ -1680,14 +1930,15 @@ mod tests {
         assert!(near(l.vertical, 1.906, 0.001), "{l:?}");
         assert!(near(l.stretch, 0.021, 0.001), "{l:?}");
         assert_eq!((l.horizontal, l.shear), (0.0, 0.0), "{l:?}");
-        // The two tilts are one, along a diagonal: both of ours move,
-        // and the stretch along a diagonal is a shear besides.
+        // The two tilts are one, along a diagonal: both of ours move.
+        // The stretch and the shear that go with it are under half a
+        // pixel of the frame's corners here, and so none.
         let l = at(&[("Vertical", "-8"), ("Horizontal", "6")], 28.0).unwrap();
         assert!(
             near(l.vertical, 1.525, 0.001) && near(l.horizontal, 1.716, 0.001),
             "{l:?}"
         );
-        assert!(l.stretch > 0.001 && l.shear < -0.001, "{l:?}");
+        assert_eq!((l.stretch, l.shear), (0.0, 0.0), "{l:?}");
         // A strong one stretches the picture by a quarter and more.
         let l = at(&[("Vertical", "60")], 41.0).unwrap();
         assert!(
@@ -1792,7 +2043,7 @@ mod tests {
             assert_eq!((p.turns, p.drawn_in), (0, false), "{tag:?}");
             assert!(near(p.angle, level.angle, 1e-3), "{tag:?}: {p:?}");
             let apart = corners_apart(&p, crop, m, &f);
-            assert!(apart < 0.05, "{tag:?}: {apart}");
+            assert!(apart < 0.1, "{tag:?}: {apart}");
         }
         // Turned in Lightroom, or turned here and not there: the edit's
         // quarter turns stand it as Lightroom does, and the tilts turn
@@ -1813,7 +2064,7 @@ mod tests {
             assert_eq!((p.turns, p.drawn_in), (turns, false), "{tag:?} {turn}");
             assert!(near(p.angle, level.angle, 1e-3), "{tag:?} {turn}: {p:?}");
             let apart = corners_apart(&p, crop, m, &f);
-            assert!(apart < 0.05, "{tag:?} {turn}: {apart}");
+            assert!(apart < 0.1, "{tag:?} {turn}: {apart}");
         }
         // Mirrored by its tag and shown so in Lightroom too: the turn
         // goes the other way round.
@@ -1824,7 +2075,7 @@ mod tests {
         };
         let p = place_through(crop, false, &f, m).unwrap();
         assert!(near(p.angle, -level.angle, 1e-3), "{p:?}");
-        assert!(corners_apart(&p, crop, m, &f) < 0.05);
+        assert!(corners_apart(&p, crop, m, &f) < 0.1);
         // Mirrored in Lightroom alone: not carried, as a crop is not.
         let f = Frame {
             tag: Orientation::Normal,
@@ -2027,10 +2278,7 @@ mod tests {
             near(g.horizontal, 0.966, 0.001) && g.crop.is_some(),
             "{g:?}"
         );
-        assert!(
-            near(g.stretch, -0.004, 0.0005) && near(g.shear, -0.124, 0.001),
-            "{g:?}"
-        );
+        assert!(g.stretch == 0.0 && near(g.shear, -0.124, 0.001), "{g:?}");
         // The Upright alone: Lightroom's settings hold no crop, and
         // its whole frame, which lies on the picture, is ours.
         let (did, alone) = lay(&settings(&cropped[3..]), true);
