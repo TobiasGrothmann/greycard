@@ -794,7 +794,7 @@ pub fn crop_and_transform_onto(
         NotPlaced::NoSize => NO_SIZE.to_string(),
         NotPlaced::Unreadable => format!("its {what} does not read"),
         NotPlaced::PastSliders => "its Transform is past what the sliders reach".to_string(),
-        NotPlaced::PoorFit => "its Transform is none the sliders make".to_string(),
+        NotPlaced::PoorFit => "its Transform can't be made with the sliders".to_string(),
     };
     // The crop laid with no Transform under it.
     let plain = |edit: &mut Edit, crop: &Crop| match place(crop, constrained, &frame) {
@@ -2397,7 +2397,7 @@ mod tests {
             ),
             (
                 "-1,0,1,0,1,0,0,0,1",
-                "its Transform is none the sliders make",
+                "its Transform can't be made with the sliders",
             ),
         ] {
             let mut words = settings(&cropped);
