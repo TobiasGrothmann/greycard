@@ -1619,8 +1619,10 @@ mod tests {
 
     /// The level a sidecar of a frame with `g` is written at.
     fn level_of(g: &Geometry) -> u32 {
-        let mut edit = Edit::default();
-        edit.geometry = g.clone();
+        let edit = Edit {
+            geometry: g.clone(),
+            ..Edit::default()
+        };
         greycard_edit::levels::write_floor([&edit])
     }
 
