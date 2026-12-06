@@ -5697,23 +5697,21 @@ pub(crate) mod tests {
             "{report}"
         );
 
-        // The master's: turned, tilted and sheared a little, as the
-        // transform does, its crop a rectangle of that plane, on the
-        // picture.
+        // The master's: turned and tilted a little, as the transform
+        // does, its crop a rectangle of that plane, on the picture. The
+        // stretch and the shear it also asks (-0.0016 percent and
+        // -0.026 degrees) move no corner of this frame, four pixels
+        // wide, by half a pixel, and are none.
         let frame = s.here.join("frame.tif");
         let side = Sidecar::load_as_file(&frame).unwrap().unwrap();
         let g = &side.current().geometry;
         let near = |a: f32, b: f32, by: f32| (a - b).abs() < by;
-        assert!(g.keystoned() && g.skewed(), "{g:?}");
+        assert!(g.keystoned() && !g.skewed(), "{g:?}");
         assert!(
             near(g.vertical, -0.438, 0.001) && near(g.horizontal, 0.622, 0.001),
             "{g:?}"
         );
         assert!(near(g.angle, 0.080, 0.001), "{g:?}");
-        assert!(
-            near(g.stretch, -0.0016, 0.0005) && near(g.shear, -0.026, 0.001),
-            "{g:?}"
-        );
         let c = g.crop.unwrap();
         assert!(g.fits(&c, 4.0, 3.0), "{g:?}");
         assert!(near(c.x, 0.194, 0.002) && near(c.w, 0.611, 0.002), "{c:?}");
@@ -5779,12 +5777,26 @@ pub(crate) mod tests {
         assert!(read.edit.geometry.keystoned());
         assert!(!read.unmapped.iter().any(|n| n == "PerspectiveUpright"));
         // An Aspect over it is a stretch, carried with it: neither
-        // named.
+        // named. The frame here is four pixels wide, where 20 percent
+        // moves no corner by half a pixel and is none, so the number
+        // is read off one of a size it shows on.
         let stretched = format!("s = {{ PerspectiveAspect = 100, {upright} }}");
         let read = imported_edit(&frame, &stretched, Some(&shape)).unwrap();
-        let g = &read.edit.geometry;
-        assert!(g.keystoned() && near(g.stretch, -20.0, 0.1), "{g:?}");
+        assert!(read.edit.geometry.keystoned());
         assert!(!read.unmapped.iter().any(|n| n.starts_with("Perspective")));
+        let big = Shape {
+            size: Some((4000.0, 3000.0)),
+            ..shape.clone()
+        };
+        let stance = greycard_core::decode::Stance {
+            orientation: greycard_core::raw::Orientation::Normal,
+            size: Some((4000, 3000)),
+            mosaic: None,
+        };
+        let mut edit = Edit::default();
+        crop_and_transform_onto(&mut edit, Some(&stance), &stretched, &big, 0);
+        let g = &edit.geometry;
+        assert!(g.keystoned() && near(g.stretch, -20.0, 0.1), "{g:?}");
         // One past the Stretch slider's end is not carried, and named.
         let past = upright.replace("\"0.982027449,", "\"2.600000000,");
         let past = format!("s = {{ PerspectiveScale = 100, {past} }}");
@@ -5815,7 +5827,7 @@ pub(crate) mod tests {
             near(g.vertical, -0.438, 0.001) && near(g.angle, 0.080, 0.001),
             "{g:?}"
         );
-        assert!(near(g.shear, -0.026, 0.001), "{g:?}");
+        assert!(!g.skewed(), "{g:?}");
         assert!(near(g.crop.unwrap().w, 0.6109 / 1.14, 0.0005), "{g:?}");
         assert!(!read.unmapped.iter().any(|n| n.starts_with("Perspective")));
         greycard_core::testing::remove_dir_retry(&s.dir);
