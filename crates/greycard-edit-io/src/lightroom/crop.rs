@@ -887,6 +887,58 @@ mod tests {
         (p.crop.x * pw, p.crop.y * ph, p.crop.w * pw, p.crop.h * ph)
     }
 
+    /// A sweep of the Transform sliders over a 6000 by 4000 frame, at
+    /// four focal lengths: how many are carried, and why the rest are
+    /// not. Run by hand, `-- --ignored --nocapture sweep`; the line of
+    /// ones and zeros is each case's, in a fixed order, for comparing
+    /// two builds.
+    #[test]
+    #[ignore = "a sweep, run by hand"]
+    fn sweep_of_the_sliders_counts_what_is_carried() {
+        let size = (6000.0, 4000.0);
+        let f = frame(size, Orientation::Normal);
+        let steps = ["-100", "-60", "-25", "0", "25", "60", "100"];
+        let mut line = String::new();
+        let mut counts: BTreeMap<String, usize> = BTreeMap::new();
+        for focal35 in [24.0, 28.0, 41.0, 50.0] {
+            for vertical in steps {
+                for horizontal in steps {
+                    for (rotate, aspect, scale) in [
+                        ("0", "0", "100"),
+                        ("3", "0", "100"),
+                        ("0", "-30", "100"),
+                        ("0", "30", "114"),
+                        ("-5", "20", "90"),
+                    ] {
+                        let set = [
+                            ("Vertical", vertical),
+                            ("Horizontal", horizontal),
+                            ("Rotate", rotate),
+                            ("Aspect", aspect),
+                            ("Scale", scale),
+                        ];
+                        let words = set
+                            .iter()
+                            .map(|(k, v)| (format!("Perspective{k}"), v.to_string()))
+                            .collect();
+                        let seen = match Transform::of(&words, size, Some(focal35)) {
+                            Transform::Matrix(m) => match place_transform(&f, &m) {
+                                Ok(_) => "carried".to_string(),
+                                Err(why) => format!("{why:?}"),
+                            },
+                            Transform::None => "carried".to_string(),
+                            Transform::Not(_) => "Transform::Not".to_string(),
+                        };
+                        line.push(if seen == "carried" { '1' } else { '0' });
+                        *counts.entry(seen).or_default() += 1;
+                    }
+                }
+            }
+        }
+        eprintln!("SWEEP {counts:?}");
+        eprintln!("SWEEPLINE {line}");
+    }
+
     fn frame(size: (f64, f64), tag: Orientation) -> Frame {
         Frame {
             size,
