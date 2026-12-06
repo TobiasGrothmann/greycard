@@ -258,11 +258,15 @@ and says so when a catalog is from another version.
   Horizontal, Rotate, Aspect, Scale, and the X and Y offsets. An
   offset that leaves blank in Lightroom with no crop moves nothing
   here: greycard frames the largest picture it can.
-- A Transform does not come across when it needs more than one of
-  greycard's sliders has. That takes an extreme one: Lightroom
-  stretches the picture as it tilts it, and with Vertical and
-  Horizontal both far out that is more than Stretch reaches. Such a
-  frame gets none of its Transform. The report lists the sliders left
+- Almost every Upright leaves a very small Stretch and Shear. One that
+  would move no corner of the frame by half a pixel is left at zero,
+  so such a frame stays one an older greycard can edit.
+- A Transform does not come across when it mirrors the picture or
+  flattens it, since no slider of greycard's does that, or when it
+  needs more than one of greycard's sliders has. The second takes an
+  extreme one: Lightroom stretches the picture as it tilts it, and
+  with Vertical and Horizontal both far out that is more than Stretch
+  reaches. Such a frame gets none of its Transform. The report lists the sliders left
   out, and the frame's crop sits on the uncorrected picture, so it
   frames a little differently than in Lightroom.
 - Vertical and Horizontal are also left out on a raw that records its
