@@ -328,6 +328,10 @@ Requests nobody has agreed to yet. A line here is not a promise.
 
 ### Library, sidecars, culling, and search
 
+- [ ] Frames renamed on disk from the Library, their sidecars with them
+      (pixls, 2026-12-08)
+- [ ] Filter chips for edited and unedited frames, and for frames with
+      and without keywords (pixls, 2026-12-08)
 - [ ] A time zone set for a camera that records none, so its frames'
       capture time carries an offset, beside the capture time shift
       (issue 326)
@@ -540,6 +544,8 @@ Requests nobody has agreed to yet. A line here is not a promise.
 
 ### Speed and memory
 
+- [ ] A setting for how much memory greycard may use, as darktable has,
+      and less held while browsing on a 16 GB laptop (pixls, 2026-12-08)
 - [ ] The fp16 denoisers on WebGPU, measured 2026-11-01 on an RTX
       5070 Ti with tools/denoise/compare.py (§508): 1.3 times
       quicker (v20 2.9 to 2.1 s, v19 1.1 to 0.8 s), PSNR 57 to 68 dB,
@@ -996,6 +1002,11 @@ What a landing or a review left behind, too fine to plan from alone. Read a them
 
 ### Develop tools and film
 
+- [ ] Texture after its looser edge guard (§841): halos at a hard edge
+      are 0.32 stops at +100 against 0.12 before, and a denoised deep
+      shadow is doubled as before; a shadow fade like Clarity's would
+      hold the second. Tried on wildlife frames, which the measurement
+      had none of
 - [ ] Grain in an export made larger than the frame: check that it is
       drawn at the export's size and not scaled with the picture (a
       pixls tester, 2026-11-22); unverified

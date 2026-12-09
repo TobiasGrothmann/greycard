@@ -75,7 +75,8 @@ struct Params {
     structure_k: f32,
     structure_step: u32,
     knee: f32,
-    _pad: [u32; 3],
+    texture_knee: f32,
+    _pad: [u32; 2],
 }
 
 const _: () = assert!(std::mem::size_of::<Params>() == 112);
@@ -941,6 +942,7 @@ impl Context {
             floor: reference::FLOOR,
             clip_fade: reference::CLIP_FADE,
             knee: reference::STRUCTURE_KNEE,
+            texture_knee: reference::TEXTURE_KNEE,
             ..Default::default()
         };
         let uniforms = Uniforms::new(&self.device, "local contrast params", 64);

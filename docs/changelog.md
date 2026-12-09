@@ -7,6 +7,8 @@ design note behind it.
 
 ### Develop
 
+- Texture reaches fur, grass, and other strong fine detail: about twice the lift at +100, with grain lifted no more than before
+  ([§841](https://github.com/jessolmstead/greycard/blob/master/docs/notes/841-textures-edge-guard-loosened.md)).
 - A Samsung Galaxy Expert RAW DNG opens at its meant brightness, by its own gain table, where it
   opened three stops dark ([§839](https://github.com/jessolmstead/greycard/blob/master/docs/notes/839-a-gain-table-without-a-tone-curve.md), [issue 457](https://github.com/jessolmstead/greycard/issues/457)).
 - `greycard info` prints a DNG's baseline exposure, gain table, tone curve, and opcode lists, and
