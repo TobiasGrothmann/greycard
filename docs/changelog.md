@@ -27,6 +27,9 @@ design note behind it.
   ([§836](https://github.com/jessolmstead/greycard/blob/master/docs/notes/836-markesteijn-on-the-gpu.md), [pull request 478](https://github.com/jessolmstead/greycard/pull/478)).
 - AI denoise blends its result on every core, so a large frame finishes sooner
   ([§835](https://github.com/jessolmstead/greycard/blob/master/docs/notes/835-the-learned-blend-on-every-core.md), [pull request 485](https://github.com/jessolmstead/greycard/pull/485)).
+- AI denoise under 100% takes its plain half from the graphics card's demosaic, so it finishes
+  sooner on Bayer and X-Trans frames alike
+  ([§840](https://github.com/jessolmstead/greycard/blob/master/docs/notes/840-the-learned-pairs-plain-demosaic-on-the-gpu.md), [pull request 484](https://github.com/jessolmstead/greycard/pull/484)).
 
 ### Camera match
 
