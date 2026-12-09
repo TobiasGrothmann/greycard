@@ -2082,6 +2082,40 @@ fn the_name_line_reads_a_file_only_when_the_index_has_no_row() {
     crate::testing::remove_scratch(state, &dir);
 }
 
+/// A frame whose file is gone still names itself by the index row's
+/// capture day when the pattern asks for milliseconds: only the
+/// milliseconds are unknown, written as zero.
+#[test]
+fn an_offline_frames_name_with_ms_keeps_the_index_rows_date() {
+    use greycard_library::fixture::{R5, write_frame};
+    let dir = crate::testing::scratch_dir("export-name-offline-ms");
+    let files = vec![dir.join("a.tif")];
+    write_frame(&files[0], &R5, 1);
+    let mut lib = greycard_library::Library::open_in_memory().unwrap();
+    lib.index_file(&files[0]).unwrap();
+    let id = lib.by_path(&files[0]).unwrap().unwrap().id;
+    // Gone from the disk: only the index knows when it was taken.
+    std::fs::remove_file(&files[0]).unwrap();
+    let app = crate::testing::window(1);
+    let (state, _worker) = crate::testing::state_for(&app, files);
+    {
+        let mut st = state.borrow_mut();
+        st.current = Some(0);
+        st.views.index_ids = vec![Some(id)];
+        st.views.index_reader = Some(lib);
+        st.sidecars[0].meta.time_shift = 9 * 3600;
+        st.work.export_last_folder = Some(dir.join("out"));
+    }
+    forget_shots();
+    let read = || SHOTS_READ.with(|n| *n.borrow());
+    let before = read();
+    let line = || name_example(&state.borrow(), "{date}-{ms}", "", "JPEG");
+    assert_eq!(line(), "2024-08-25-000.jpg");
+    assert_eq!(line(), "2024-08-25-000.jpg");
+    assert_eq!(read(), before + 1, "the offline frame is read once");
+    crate::testing::remove_scratch(state, &dir);
+}
+
 #[test]
 fn time_tokens_read_milliseconds_for_indexed_and_unindexed_frames() {
     use greycard_library::fixture::{R5, write_frame_with_subseconds};

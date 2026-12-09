@@ -2402,10 +2402,21 @@ fn shot_of(
             milliseconds: None,
             camera: row.exif.camera,
         },
-        _ => {
+        (row, milliseconds) => {
             #[cfg(test)]
             SHOTS_READ.with(|n| *n.borrow_mut() += 1);
-            export_name::read_shot(source)
+            let read = export_name::read_shot(source);
+            match row {
+                // An offline frame's file will not read, so the read
+                // has no capture time; its index row still holds the
+                // real one, and only the milliseconds are unknown.
+                Some(row) if milliseconds && read.taken.is_none() => export_name::Shot {
+                    taken: row.exif.taken,
+                    milliseconds: None,
+                    camera: row.exif.camera,
+                },
+                _ => read,
+            }
         }
     };
     SHOTS.with(|s| s.borrow_mut().insert(key, shot.clone()));
