@@ -348,15 +348,6 @@ Requests nobody has agreed to yet. A line here is not a promise.
 - [ ] A click that zooms to 1:1 in Cull's loupe and compare, as it
       does in Develop (asked by a tester); in compare a click chooses
       the frame today, so the zoom needs a gesture of its own there
-- [ ] Move frames or folders between folders and roots: a drag onto a
-      folder in the tree, and Move to folder on the menu, carrying the
-      sidecar, the catalog row, the versions, and the collections; a
-      folder goes as a sequence of frame moves with its subfolders made
-      first and the source removed last, so a drive that fills or
-      unplugs midway leaves nothing lost, and a name already at the
-      destination asks whether to merge; a root on an unplugged drive
-      stays listed offline and comes back when it is plugged in
-      (issue 99)
 - [ ] Geotagging from a GPX track: the camera's UTC offset, a manual
       offset for a clock left on the wrong time, a matching tolerance,
       the position written to the sidecar and the XMP, as digiKam and
@@ -608,6 +599,10 @@ Requests nobody has agreed to yet. A line here is not a promise.
 - [ ] Maybe: MCP
 - [ ] The guide as a PDF with each release (discussion 59,
       2026-11-28)
+- [ ] On Linux, greycard started in a systemd scope of its own where a
+      user manager runs, and plainly where none does, so an
+      out-of-memory kill ends greycard and not the desktop's shell
+      (issue 450)
 
 ### The interface
 
