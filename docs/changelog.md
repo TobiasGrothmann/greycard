@@ -79,6 +79,11 @@ design note behind it.
 - A Sony A7 V or a7R VI raw names its own lens: every full-frame lens read as a Sigma 24-70mm
   ([issue 455](https://github.com/jessolmstead/greycard/issues/455), [dnglab pull request 1021](https://github.com/dnglab/dnglab/pull/1021)).
 
+### Merge
+
+- A focus stack is written as `<first frame>-stack.dng`, with no space in its name, as an HDR's and a
+  panorama's are.
+
 ### Masks
 
 - With more than 16 masks, the viewport and an export on the processor sharpen by the same 16 as the

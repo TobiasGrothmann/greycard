@@ -3,7 +3,7 @@
 //! a panorama's frames, or a focus stack, merged by the engine's merge
 //! (the one `greycard merge hdr`, `greycard merge pano`, or `greycard
 //! stack` runs) into a linear DNG beside the first of them,
-//! `<first>-HDR.dng`, `<first>-pano.dng`, or `<first> stack.dng`.
+//! `<first>-HDR.dng`, `<first>-pano.dng`, or `<first>-stack.dng`.
 //!
 //! The merge reads every frame whole, seconds a frame, so it runs on a
 //! thread of its own, saying each frame as it comes in the status line;

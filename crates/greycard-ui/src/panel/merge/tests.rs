@@ -263,7 +263,7 @@ fn a_bracket_is_merged_named_stacked_and_given_its_reference_edit() {
 
 /// Two frames of one subject: Merge to Focus stack is offered only
 /// with more than one frame chosen, refuses one, and with two
-/// writes `<first> stack.dng` beside them, on top of a stack of
+/// writes `<first>-stack.dng` beside them, on top of a stack of
 /// them, with the reference's edit less the learned denoiser.
 #[test]
 fn a_focus_stack_is_merged_named_stacked_and_given_its_reference_edit() {
@@ -344,7 +344,7 @@ fn a_focus_stack_is_merged_named_stacked_and_given_its_reference_edit() {
     state.borrow_mut().views.picked = vec![cell(0)];
     app.invoke_merge_focus();
     assert_eq!(app.get_status(), "choose two frames or more to merge");
-    let out = shoot.join("IMG_0 stack.dng");
+    let out = shoot.join("IMG_0-stack.dng");
     assert!(!out.exists());
 
     // Both: each frame said as it is read, the file written.
@@ -358,7 +358,7 @@ fn a_focus_stack_is_merged_named_stacked_and_given_its_reference_edit() {
     state.borrow_mut().views.picked = vec![cell(0), cell(1)];
     app.invoke_merge_focus();
     HEARD.with(|h| *h.borrow_mut() = None);
-    assert_eq!(app.get_status(), "merged 2 frames into IMG_0 stack.dng");
+    assert_eq!(app.get_status(), "merged 2 frames into IMG_0-stack.dng");
     assert!(out.is_file());
     assert_eq!(
         heard.borrow()[..2],
@@ -381,7 +381,7 @@ fn a_focus_stack_is_merged_named_stacked_and_given_its_reference_edit() {
     let stacks = state.borrow().views.stacks.list.clone();
     assert_eq!(stacks.len(), 1);
     assert_eq!(stacks[0].refs.len(), 3);
-    assert!(stacks[0].refs[0].hint.ends_with("IMG_0 stack.dng"));
+    assert!(stacks[0].refs[0].hint.ends_with("IMG_0-stack.dng"));
 
     drop(writer);
     drop(app);
@@ -849,7 +849,7 @@ fn rig_of(name: &str, kind: Kind) -> Rig {
     state.borrow_mut().views.picked = cells;
     let name = if focus {
         app.invoke_merge_focus();
-        "IMG_0 stack.dng"
+        "IMG_0-stack.dng"
     } else {
         app.invoke_merge_hdr();
         "IMG_0-HDR.dng"
@@ -1133,7 +1133,7 @@ fn the_row_makes_a_focus_stack_again() {
     assert_eq!(r.app.get_merge_again_tier(), "off", "the recipe ran none");
     r.app.set_merge_again_tier("balanced".into());
     r.app.invoke_merge_again();
-    assert_eq!(r.app.get_status(), "merged 3 frames into IMG_0 stack.dng");
+    assert_eq!(r.app.get_status(), "merged 3 frames into IMG_0-stack.dng");
     assert!(!r.app.get_merge_running());
     let made = greycard_core::decode::merge_tag_path(&r.out)
         .unwrap()
