@@ -8037,7 +8037,10 @@ pub(crate) mod tests {
             for (path, name) in [(&r5, "a.RAF"), (&r6, "b.raf"), (&a7, "c.DNG")] {
                 lib.conn
                     .execute(
-                        "UPDATE files SET name = ?, lift = 2.0, style_read = 1 WHERE path = ?",
+                        // An own render on the DNG's row, so the step
+                        // from 27 leaves it read too.
+                        "UPDATE files SET name = ?, lift = 2.0, style_read = 1, own_render = 1 \
+                         WHERE path = ?",
                         params![name, path_bytes(path)],
                     )
                     .unwrap();
@@ -8087,8 +8090,10 @@ pub(crate) mod tests {
             for (path, name, fixed) in [(&r5, "a.RAF", 1), (&r6, "b.raf", 0), (&a7, "c.DNG", 0)] {
                 lib.conn
                     .execute(
-                        "UPDATE files SET name = ?, lift = 2.0, style_fixed = ?, style_read = 1 \
-                         WHERE path = ?",
+                        // An own render on the DNG's row, so the step
+                        // from 27 leaves it read too.
+                        "UPDATE files SET name = ?, lift = 2.0, style_fixed = ?, style_read = 1, \
+                         own_render = 1 WHERE path = ?",
                         params![name, fixed, path_bytes(path)],
                     )
                     .unwrap();
@@ -8117,6 +8122,86 @@ pub(crate) mod tests {
                 ("c.DNG".to_string(), Some(2.0), 1),
             ]
         );
+        drop(lib);
+        greycard_core::testing::remove_dir_retry(&dir);
+    }
+
+    /// A schema 27 library's DNG rows with no own render have their
+    /// start read again on the next pass, once, for the gain table map
+    /// with no tone curve the reader now offers as one: a Galaxy's
+    /// linear DNG then starts with its own render, from the row. A row
+    /// marked with one already (a phone's with a curve) and a picture's
+    /// stay read.
+    #[test]
+    fn a_schema_27_librarys_dng_rows_learn_a_map_without_a_curve() {
+        use greycard_core::testing::own_render::{Linear, MapAt, linear_dng, own_render_dng};
+        let dir = scratch("migrate-27");
+        let db = dir.join("library.sqlite");
+        let shoot_dir = dir.join("shoot");
+        std::fs::create_dir_all(&shoot_dir).unwrap();
+        let galaxy = shoot_dir.join("a.dng");
+        std::fs::write(
+            &galaxy,
+            linear_dng(Linear {
+                level: 900,
+                gain: Some(1.0),
+                curve: false,
+                baseline: Some(3.75),
+            }),
+        )
+        .unwrap();
+        let phone = shoot_dir.join("b.DNG");
+        std::fs::write(&phone, own_render_dng(MapAt::RawImage)).unwrap();
+        let tif = shoot_dir.join("c.tif");
+        image::RgbImage::new(2, 2).save(&tif).unwrap();
+        let starts = |lib: &Library| -> Vec<(String, Option<f64>, i64)> {
+            lib.conn
+                .prepare("SELECT name, lift, own_render FROM files ORDER BY name")
+                .unwrap()
+                .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+                .unwrap()
+                .collect::<rusqlite::Result<_>>()
+                .unwrap()
+        };
+        let read = [
+            ("a.dng".to_string(), Some(0.0), 1),
+            ("b.DNG".to_string(), Some(0.0), 1),
+            ("c.tif".to_string(), Some(0.0), 0),
+        ];
+        {
+            let mut lib = Library::open(&db).unwrap();
+            lib.index_folder(&shoot_dir, &mut quiet()).unwrap();
+            assert_eq!(starts(&lib), read, "a new row reads it with the EXIF");
+            // As the reader before wrote the Galaxy's row.
+            lib.conn
+                .execute(
+                    "UPDATE files SET own_render = 0 WHERE path = ?",
+                    params![path_bytes(&galaxy)],
+                )
+                .unwrap();
+            lib.conn.execute_batch("PRAGMA user_version = 27;").unwrap();
+        }
+        let mut lib = Library::open(&db).unwrap();
+        assert_eq!(
+            starts(&lib),
+            [
+                ("a.dng".to_string(), None, 0),
+                ("b.DNG".to_string(), Some(0.0), 1),
+                ("c.tif".to_string(), Some(0.0), 0),
+            ]
+        );
+        let reads = || lift_reads(&[&galaxy, &phone, &tif]);
+        let before = reads();
+        lib.index_folder(&shoot_dir, &mut quiet()).unwrap();
+        lib.index_folder(&shoot_dir, &mut quiet()).unwrap();
+        assert_eq!(reads() - before, 1, "once");
+        assert_eq!(starts(&lib), read);
+        let rows = lib
+            .rows_of_with(std::slice::from_ref(&galaxy), &mut |p| p.to_path_buf())
+            .unwrap();
+        let held =
+            crate::held::from_row(&galaxy, rows[0].as_ref().unwrap(), true, Default::default());
+        assert!(held.sidecar.line.current().wants_own_render());
         drop(lib);
         greycard_core::testing::remove_dir_retry(&dir);
     }

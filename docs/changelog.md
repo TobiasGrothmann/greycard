@@ -7,6 +7,10 @@ design note behind it.
 
 ### Develop
 
+- A Samsung Galaxy Expert RAW DNG opens at its meant brightness, by its own gain table, where it
+  opened three stops dark ([§839](https://github.com/jessolmstead/greycard/blob/master/docs/notes/839-a-gain-table-without-a-tone-curve.md), [issue 457](https://github.com/jessolmstead/greycard/issues/457)).
+- `greycard info` prints a DNG's baseline exposure, gain table, tone curve, and opcode lists, and
+  whether the file is offered its own render.
 - Developing a picture is quicker: copies to and from the graphics card go a band at a time
   ([§831](https://github.com/jessolmstead/greycard/blob/master/docs/notes/831-the-copies-to-and-from-the-gpu-in-bands.md)).
 - Clarity, Structure, chromatic aberration correction, and capture sharpening no longer corrupt now

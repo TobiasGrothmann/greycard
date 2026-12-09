@@ -2200,12 +2200,7 @@ pub(crate) fn profile_tone(
         edit.camera.wants_tone_curve() || edit.wants_own_render(),
     );
     if st.develop.profile_tone_for.as_ref() != Some(&key) {
-        let own_curve = st
-            .develop
-            .frame
-            .as_ref()
-            .filter(|(f, _)| f.own_render())
-            .and_then(|(f, _)| f.dng.tone_curve.clone());
+        let own_curve = st.develop.frame.as_ref().and_then(|(f, _)| f.own_curve());
         st.develop.profile_tone = greycard_render::profile_tone::ProfileTone::of(
             edit,
             &greycard_edit::ForFrame {

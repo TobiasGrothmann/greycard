@@ -931,6 +931,21 @@ What a landing or a review left behind, too fine to plan from alone. Read a them
 - [ ] The lens match (§723), what is left: a lens name with no line
       word on a body of another line; Sigma's and Tamron's own line
       words; the database's 36 bare-number names
+- [ ] A DNG's own render with no ProfileToneCurve takes rawler's default
+      curve, which darkens below about 0.116 where Adobe's default
+      does not: a Galaxy frame's shadows sit deep, unmeasured against
+      the phone's preview (§839, issue 457)
+- [ ] `greycard info` follows a DNG's SubIFDs with no cap on depth or
+      count but the offsets seen: slow on a crafted file, never a panic
+      (§839's review)
+- [ ] A DNG whose gain table is present and will not parse starts a new
+      edit with its own render on, falling back to the display curve;
+      the probe counts presence, the decoder a parse (§839's review)
+- [ ] Adobe-resaved DNGs carrying a gain table, a curve, and Adobe's
+      private data are offered their own render since §839: untested,
+      no such file at hand
+- [ ] No test shows a DNG's OpcodeList2 GainMaps applied exactly once
+      under the own render: the fixture's gains are one (§839's review)
 
 ### Masks, fill, and models
 

@@ -850,3 +850,4 @@ in its section; the roadmap and the changelog only point at it.
 - [§836. Markesteijn's X-Trans demosaic on the GPU](notes/836-markesteijn-on-the-gpu.md) (2026-12-07)
 - [§837. FocalLengthIn35mmFormat in exports](notes/837-focal-length-in-35mm-format-in-exports.md) (2026-12-08)
 - [§838. Capture-time naming tokens](notes/838-capture-time-naming-tokens.md) (2026-12-08)
+- [§839. A gain table without a tone curve](notes/839-a-gain-table-without-a-tone-curve.md) (2026-12-08)

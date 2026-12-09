@@ -119,11 +119,9 @@ What we mean to build, in no order within a theme.
       table, and a GainMap in OpcodeList3 applied after the demosaic:
       Adobe-converted drone DNGs open flat and green without the
       three (issue 422; PR 438 builds the tone curve and the
-      GainMap). And the other gap: a gain table with no tone curve,
-      as a Galaxy S24+'s linear DNG has, is offered no render, and
-      its BaselineExposure of 3.75 EV is applied by nothing, so it
-      opens three to four stops dark (issue 457; an Oppo's likely
-      the same, issue 222)
+      GainMap). An Oppo's linear DNG, likely a gain table with no
+      tone curve as a Galaxy's is (§839), wants checking on a file
+      (issue 222)
 - [ ] The monitor's own profile on Windows: read it from WCS, so
       "System" means the display rather than sRGB, as colord does on
       Linux and ColorSync on a Mac (§428). Today the viewport falls

@@ -379,6 +379,19 @@ pub fn plan(
         let mut edit = edit.clone();
         // The line's own wait for its ISO.
         let raw = !greycard_core::picture::is_picture_path(&source);
+        // Which render the frame's edit asks for, on stderr so a run
+        // with no log shows it.
+        if raw {
+            eprintln!(
+                "{}: {}",
+                greycard_edit_io::on_disk::file_name(&source),
+                if edit.wants_own_render() {
+                    "own render"
+                } else {
+                    "ordinary develop"
+                }
+            );
+        }
         let seed = raw && greycard_edit_io::on_disk::line_never_developed(line);
 
         // The command line's temperature, exposure and curve, over the

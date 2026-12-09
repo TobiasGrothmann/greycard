@@ -1944,10 +1944,7 @@ fn start(
                 monochrome: frame.layout == SensorLayout::Monochrome,
                 range_shift: None,
                 eight_bit: false,
-                own_curve: frame
-                    .own_render()
-                    .then(|| frame.dng.tone_curve.clone())
-                    .flatten(),
+                own_curve: frame.own_curve(),
                 stepped_down: false,
             },
         ),
