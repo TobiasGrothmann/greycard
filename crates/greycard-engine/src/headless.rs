@@ -2156,6 +2156,7 @@ mod tests {
         sidecar
             .meta
             .set_text(greycard_edit::meta::Text::City, "Bergen");
+        sidecar.meta.set_keywords(vec!["harbor".into()]);
         sidecar
             .save_unchecked(&source, greycard_edit::Placement::Beside)
             .unwrap();
@@ -2168,7 +2169,11 @@ mod tests {
         assert_eq!(planned.frames[0].time_shift, 300);
         // The frame's words ride with it, as its shift does.
         assert_eq!(planned.frames[0].said.city.as_deref(), Some("Bergen"));
+        assert_eq!(planned.frames[0].said.keywords, ["harbor"]);
         assert!(run(planned, lent()).succeeded());
+        let written = std::fs::read(&out).unwrap();
+        let li = b"<rdf:li>harbor</rdf:li>";
+        assert!(written.windows(li.len()).any(|w| w == li), "the keyword");
         let taken = |path: &Path| greycard_core::picture::probe_path(path).unwrap().taken;
         assert_eq!(taken(&out).as_deref(), Some("2024:08:24 15:37:39"));
         assert_eq!(taken(&source).as_deref(), Some("2024:08:24 15:32:39"));

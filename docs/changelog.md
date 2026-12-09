@@ -36,6 +36,8 @@ design note behind it.
 - Import and export names take `{hours}`, `{mins}`, `{secs}`, and `{ms}`, the capture time down to
   the millisecond, to tell a burst's frames apart
   ([§838](https://github.com/jessolmstead/greycard/blob/master/docs/notes/838-capture-time-naming-tokens.md), [pull request 488](https://github.com/jessolmstead/greycard/pull/488)).
+- An export carries the frame's keywords, as `dc:subject` and for Windows as `XPKeywords`, wherever it
+  carries the title and caption ([issue 498](https://github.com/jessolmstead/greycard/issues/498)).
 
 ### Install
 

@@ -1545,7 +1545,7 @@ pub struct Origin {
     pub source_name: Option<String>,
     /// The edit, as the sidecar writes it.
     pub edit: Option<String>,
-    /// The frame's title, caption, location, stars, and label
+    /// The frame's title, caption, keywords, location, stars, and label
     /// ([`said_of`]), each over the settings' [`Settings::rights`]
     /// where it is said.
     pub said: Rights,
@@ -1555,7 +1555,8 @@ pub struct Origin {
 }
 
 /// What a frame's meta says for its exports: its title, its caption,
-/// and its location, as [`Rights::with_frame`] reads them, and its
+/// and its location, as [`Rights::with_frame`] reads them, its
+/// keywords ([`Rights::with_keywords`]), and its
 /// stars and its label's name as the sidecar's XMP writes them
 /// ([`Rights::with_marks`]). A reject is not said, nor written as the
 /// sidecar's `-1`: as with Lightroom, a flag stays with the catalog.
@@ -1571,6 +1572,7 @@ pub fn said_of(meta: &greycard_edit::Meta) -> Rights {
             &meta.caption,
             [&meta.sublocation, &meta.city, &meta.state, &meta.country],
         )
+        .with_keywords(meta.keywords.iter().map(String::as_str))
         .with_marks(meta.rating, label)
 }
 
@@ -3636,6 +3638,8 @@ mod tests {
                 "Bryggen",
                 "Vestland",
                 "Norge",
+                "harbor",
+                "subject",
                 "Rating",
                 "Purple",
             ] {
@@ -3677,7 +3681,97 @@ mod tests {
                 ),
                 ["Bryggen & quay", "Bergen", "Vestland", "Norge \"NO\""],
             )
+            .with_keywords(["harbor & <quay>", "港の夕暮れ"])
             .with_marks(4, "Purple")
+    }
+
+    /// A JPEG of a frame with keywords carries them as `dc:subject`'s
+    /// bag in the packet read back, and as `XPKeywords`; one with none
+    /// carries no subject at all.
+    #[test]
+    fn a_jpeg_carries_the_frames_keywords() {
+        let (w, h) = (24usize, 16usize);
+        let image = WorkingImage {
+            width: w,
+            height: h,
+            data: vec![0.2; w * h * 3],
+        };
+        let metadata = RawMetadata {
+            exif: Default::default(),
+            model: "EOS R6m2".into(),
+            make: "Canon".into(),
+            lens: None,
+            unique_image_id: None,
+            rating: None,
+        };
+        let edit = greycard_edit::Edit::default();
+        let dir = scratch("frame-keywords");
+        let settings = Settings {
+            format: Format::Jpeg,
+            ..Settings::default()
+        };
+        let rendered = render(
+            &image,
+            &edit,
+            &greycard_edit::NoStores,
+            (w as u32, h as u32),
+            &settings,
+            &Default::default(),
+            1.0,
+            None,
+            finish::Source::SCENE,
+            None,
+            None,
+        );
+        let meta = |words: &[&str]| {
+            let mut meta = greycard_edit::Meta::default();
+            meta.set_keywords(words.iter().map(|w| w.to_string()).collect());
+            said_of(&meta)
+        };
+        let packet_of = |said: Rights, name: &str| {
+            let path = dir.join(name);
+            let origin = Origin {
+                said,
+                ..Default::default()
+            };
+            write(&rendered, &settings, &path, Some(&metadata), &origin).unwrap();
+            let mut decoder = image::ImageReader::open(&path)
+                .unwrap()
+                .into_decoder()
+                .unwrap();
+            let xmp = image::ImageDecoder::xmp_metadata(&mut decoder)
+                .unwrap()
+                .expect("a packet");
+            let exif = image::ImageDecoder::exif_metadata(&mut decoder)
+                .unwrap()
+                .expect("an EXIF");
+            (String::from_utf8(xmp).unwrap(), exif)
+        };
+        let (packet, exif) = packet_of(
+            meta(&["Harbor & <quay>", "港の夕暮れ", "harbor & <QUAY>"]),
+            "k.jpg",
+        );
+        let subject = packet
+            .split_once("<dc:subject>")
+            .and_then(|(_, rest)| rest.split_once("</dc:subject>"))
+            .map(|(s, _)| s)
+            .unwrap_or_else(|| panic!("no subject: {packet}"));
+        let items: Vec<&str> = subject
+            .split("<rdf:li>")
+            .skip(1)
+            .map(|li| li.split_once("</rdf:li>").unwrap().0)
+            .collect();
+        assert!(subject.contains("<rdf:Bag>"), "{packet}");
+        assert_eq!(items, ["Harbor &amp; &lt;quay&gt;", "港の夕暮れ"]);
+        let xp: Vec<u8> = "Harbor & <quay>;港の夕暮れ\0"
+            .encode_utf16()
+            .flat_map(u16::to_le_bytes)
+            .collect();
+        assert!(exif.windows(xp.len()).any(|w| w == xp), "XPKeywords");
+
+        let (packet, _) = packet_of(meta(&[]), "none.jpg");
+        assert!(!packet.contains("subject"), "{packet}");
+        crate::testing::remove_dir_retry(&dir);
     }
 
     /// A frame's stars and label as its meta holds them: the stars 1 to
@@ -3783,6 +3877,7 @@ mod tests {
                 &format!(
                     "<dc:description>\n    <rdf:Alt>\n     <rdf:li xml:lang=\"x-default\">{escaped}</rdf:li>"
                 ),
+                "<dc:subject>\n    <rdf:Bag>\n     <rdf:li>harbor &amp; &lt;quay&gt;</rdf:li>\n     <rdf:li>港の夕暮れ</rdf:li>\n    </rdf:Bag>",
                 "<photoshop:City>Bergen</photoshop:City>",
                 "<photoshop:State>Vestland</photoshop:State>",
                 "<photoshop:Country>Norge \"NO\"</photoshop:Country>",

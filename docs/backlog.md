@@ -529,9 +529,8 @@ Requests nobody has agreed to yet. A line here is not a promise.
 - [ ] A linear DNG among the export formats: the frame demosaiced,
       denoised, and lens-corrected, before the edit, for another
       editor to take; the merges' writer does it already (issue 352)
-- [ ] Keywords written into exports (`dc:subject`), and a `{title}`
-      token in the export's Name; open: what the token is for a frame
-      with no title (discussion 147, 2026-11-28)
+- [ ] A `{title}` token in the export's Name; open: what the token is
+      for a frame with no title (discussion 147, 2026-11-28)
 - [ ] Lossy WebP as an export format: the `image` crate's encoder is
       lossless only, so lossy wants libwebp (BSD, a C build) or a
       pure-Rust encoder found; lossless is in (§632; issue 121,
@@ -1130,6 +1129,11 @@ What a landing or a review left behind, too fine to plan from alone. Read a them
       record today (history-step-back's reviews)
 - [ ] The 35 mm equivalent focal length kept from HEIC and PNG sources,
       and carried by merges and stacks (pull request 454)
+- [ ] `with_packet` writes an XMP packet's length as a `u16` unchecked:
+      the fields' bounds keep it under 65,504 bytes today, and a guard
+      would hold it there whatever is added (issue 498's review)
+- [ ] A keyword holding `;` reads as two in Windows' `XPKeywords`; the
+      XMP keeps it whole (issue 498)
 
 ### Speed and memory
 
