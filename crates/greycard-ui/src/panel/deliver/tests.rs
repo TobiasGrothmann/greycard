@@ -1749,7 +1749,7 @@ fn the_primary_button_reads_export_and_the_row_names_the_subfolder() {
     assert_eq!(row(&app, 500), format!("{long} beside each original"));
     assert_eq!(row(&app, 30), "\u{2026}-gallery beside each original");
     assert_eq!(app.invoke_export_subfolder_name(long.into()), long);
-    for typed in ["../out", "/tmp/x", "."] {
+    for typed in ["../out", "/tmp/x", ".", "{yyyy}", "a/{name}", "}"] {
         assert!(!app.invoke_export_subfolder_problem(typed.into()).is_empty());
         // And a click on it is refused.
         let (state, _worker) = crate::testing::state_for(&app, crate::testing::folder(2));
