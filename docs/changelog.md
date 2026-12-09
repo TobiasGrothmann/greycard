@@ -88,6 +88,7 @@ design note behind it.
 
 ### Merge
 
+- A focus stack or panorama made in the Library merges its frames in the order they were taken, not top of the stack first.
 - A focus stack is written as `<first frame>-stack.dng`, with no space in its name, as an HDR's and a
   panorama's are.
 
