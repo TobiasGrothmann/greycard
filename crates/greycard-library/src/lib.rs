@@ -255,7 +255,8 @@ macro_rules! taken_at {
 /// adds nothing: a DNG with a gain table map and no tone curve now
 /// carries its own render, so every `.dng` row not marked with one has
 /// its `lift` cleared, and the next pass over its folder reads its
-/// IFDs for it, once.
+/// IFDs for it, once. The same step marks every Sony A7 V and a7R VI
+/// row's EXIF unread, for the lens the reader before misnamed.
 const MIGRATIONS: &[(i32, &str)] = &[
     (
         2,
@@ -392,10 +393,16 @@ const MIGRATIONS: &[(i32, &str)] = &[
     ),
     // A DNG with a gain table map and no tone curve (a Galaxy's linear
     // DNG) now carries its own render; read the start of every DNG row
-    // not marked with one again.
+    // not marked with one again. The reader also named every full-frame
+    // lens on a Sony A7 V or a7R VI a Sigma 24-70mm (lens id 514 read at
+    // the wrong offset); mark those bodies' rows to have their EXIF read
+    // once more, whatever lens they hold. rawler's clean make and model
+    // are what the row stores, and its fix matches the model by prefix.
     (
         27,
-        "UPDATE files SET lift = NULL WHERE lower(name) LIKE '%.dng' AND own_render = 0;",
+        "UPDATE files SET lift = NULL WHERE lower(name) LIKE '%.dng' AND own_render = 0;
+         UPDATE files SET exif_unread = 1 WHERE make LIKE 'Sony%'
+             AND (model LIKE 'ILCE-7M5%' OR model LIKE 'ILCE-7RM6%');",
     ),
 ];
 

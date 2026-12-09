@@ -8206,6 +8206,73 @@ pub(crate) mod tests {
         greycard_core::testing::remove_dir_retry(&dir);
     }
 
+    /// A schema 27 library's Sony A7 V and a7R VI rows, whose lens the
+    /// reader before named a Sigma 24-70mm, have their EXIF read again
+    /// on the next pass, the wrong name replaced; another Sony body's
+    /// row and another make's stay read.
+    #[test]
+    fn a_schema_27_library_reads_the_lens_of_its_sony_a7_v_rows_again() {
+        let dir = scratch("migrate-27-sony");
+        let db = dir.join("library.sqlite");
+        let shoot_dir = dir.join("shoot");
+        std::fs::create_dir_all(&shoot_dir).unwrap();
+        for n in ["a.tif", "b.tif", "c.tif", "d.tif"] {
+            image::RgbImage::new(2, 2).save(shoot_dir.join(n)).unwrap();
+        }
+        let sigma = "Sigma 24-70mm F2.8 DG DN | A";
+        {
+            let mut lib = Library::open(&db).unwrap();
+            lib.index_folder(&shoot_dir, &mut quiet()).unwrap();
+            lib.conn
+                .execute_batch(&format!(
+                    "UPDATE files SET make = 'Sony', model = 'ILCE-7M5', lens = '{sigma}'
+                         WHERE name = 'a.tif';
+                     UPDATE files SET make = 'Sony', model = 'ILCE-7RM6', lens = '{sigma}'
+                         WHERE name = 'b.tif';
+                     UPDATE files SET make = 'Sony', model = 'ILCE-7M4', lens = '{sigma}'
+                         WHERE name = 'c.tif';
+                     UPDATE files SET make = 'Canon', model = 'ILCE-7M5', lens = '{sigma}'
+                         WHERE name = 'd.tif';
+                     PRAGMA user_version = 27;"
+                ))
+                .unwrap();
+        }
+        let mut lib = Library::open(&db).unwrap();
+        let rows = |lib: &Library| -> Vec<(String, Option<i64>, Option<String>)> {
+            lib.conn
+                .prepare("SELECT name, exif_unread, lens FROM files ORDER BY name")
+                .unwrap()
+                .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+                .unwrap()
+                .collect::<rusqlite::Result<_>>()
+                .unwrap()
+        };
+        let unread: Vec<_> = rows(&lib).into_iter().map(|(n, u, _)| (n, u)).collect();
+        assert_eq!(
+            unread,
+            [
+                ("a.tif".to_string(), Some(1)),
+                ("b.tif".to_string(), Some(1)),
+                ("c.tif".to_string(), None),
+                ("d.tif".to_string(), None),
+            ]
+        );
+        lib.index_folder(&shoot_dir, &mut quiet()).unwrap();
+        // Read again: the picture's own lens (none) over the Sigma, the
+        // mark gone; the others as they were.
+        assert_eq!(
+            rows(&lib),
+            [
+                ("a.tif".to_string(), None, None),
+                ("b.tif".to_string(), None, None),
+                ("c.tif".to_string(), None, Some(sigma.to_string())),
+                ("d.tif".to_string(), None, Some(sigma.to_string())),
+            ]
+        );
+        drop(lib);
+        greycard_core::testing::remove_dir_retry(&dir);
+    }
+
     /// A Leica DNG indexed before the style reader read an M11's film
     /// style has its tags read and no maker; a schema 20 library marks
     /// it unread, so the next pass over its folder reads its tags, and
