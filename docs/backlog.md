@@ -210,10 +210,10 @@ Requests nobody has agreed to yet. A line here is not a promise.
       lockable color picker has them. The histogram's readout follows
       the pointer only today. Asked for to set a grey wall to a known
       value when photographing artwork (issue 277)
-- [ ] A crop past the picture's edge after a perspective or a turn,
-      the empty corners kept for a pixel editor, and a scale beside
-      the perspective sliders to bring back what was pushed out, as
-      darktable has (discussion 149, 2026-11-14)
+- [ ] A scale beside the perspective sliders to bring back what was
+      pushed out, as darktable has, and the empty corners of a crop
+      past the edge kept transparent for a pixel editor (§844;
+      discussion 149, 2026-11-14)
 - [ ] Perspective fit automatically from the picture's own lines,
       as darktable's rotate and perspective does (pixls, 2026-11-23)
 - [ ] An anamorphic desqueeze: the lens's squeeze typed in or picked

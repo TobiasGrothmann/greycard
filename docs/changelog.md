@@ -7,6 +7,8 @@ design note behind it.
 
 ### Develop
 
+- **Past the edge** in Crop lets a crop reach past the picture after a turn or a perspective; the uncovered corners export black
+  ([§844](https://github.com/jessolmstead/greycard/blob/master/docs/notes/844-a-crop-past-the-pictures-edge.md)).
 - Texture reaches fur, grass, and other strong fine detail: about twice the lift at +100, with grain lifted no more than before
   ([§841](https://github.com/jessolmstead/greycard/blob/master/docs/notes/841-textures-edge-guard-loosened.md)).
 - A Samsung Galaxy Expert RAW DNG opens at its meant brightness, by its own gain table, where it

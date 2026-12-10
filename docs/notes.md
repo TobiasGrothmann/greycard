@@ -855,3 +855,4 @@ in its section; the roadmap and the changelog only point at it.
 - [§841. Texture's edge guard loosened](notes/841-textures-edge-guard-loosened.md) (2026-12-09)
 - [§842. A picture's capture data at the pointer](notes/842-a-pictures-capture-data-at-the-pointer.md) (2026-12-08)
 - [§843. The CI's tests under nextest](notes/843-the-ci-tests-under-nextest.md) (2026-12-09)
+- [§844. A crop past the picture's edge](notes/844-a-crop-past-the-pictures-edge.md) (2026-12-09)

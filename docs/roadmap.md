@@ -361,6 +361,8 @@ What we mean to build, in no order within a theme.
 - [ ] ONNX Runtime's WebGPU Conv is wrong for input channel counts
       that are a multiple of 3 but not 12 (§399); report upstream with
       the reproducer under target/rorem/ortbug
+- [ ] A fill for the empty corners of a crop past the picture's
+      edge, made from the picture, where they are black today (§844)
 
 ### Develop tools and film
 
