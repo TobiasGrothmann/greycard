@@ -7,6 +7,8 @@ design note behind it.
 
 ### Develop
 
+- A crop dragged on a turned, tilted, or sheared picture follows the pointer and slides along the edge; it stuck or jumped before
+  ([issue 439](https://github.com/jessolmstead/greycard/issues/439)).
 - GoPro `.GPR` raws open, decoded to the same samples as GoPro's own tools
   ([§846](https://github.com/jessolmstead/greycard/blob/master/docs/notes/846-gopro-gpr-through-a-vc-5-decoder.md)).
 - A Fujifilm X-T100 no longer takes the X100T's lens corrections; several Nikon 1 and early Canon EOS bodies are matched right too

@@ -22,7 +22,11 @@ working, and what testers report against 0.14.0 is fixed.
       issues 343 and 472). Not reproduced here. The switch is in
       (`GREYCARD_SHADER_VARIANTS=off`, or `at-once` to build them in
       the frame): the tester's word on it, then the default
-- [ ] The crop dragged under a Rotate angle (issue 439)
+- [ ] A stored crop flush with a turned picture's edge is checked
+      again at each size it is drawn at, with a slack fixed in
+      pixels, so a thumbnail or a larger export can refit it to the
+      frame's middle; make the check the same at every size (found
+      fixing issue 439)
 - [ ] A card out of memory that loses no device steps down quietly:
       today a develop fails with "the worker panicked: wgpu error:
       Out of Memory" on the status line when a full-size texture has
