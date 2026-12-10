@@ -203,6 +203,13 @@ pub struct Geometry {
     /// it was.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub past_edge: bool,
+    /// The crop was decided at the source's own size
+    /// ([`Geometry::decided_at`]) and is taken as it is at every size
+    /// the picture is drawn at, never checked again: a check made
+    /// again at another size can come out otherwise. For the renderers
+    /// alone, never stored, never keyed.
+    #[serde(skip)]
+    pub decided: bool,
 }
 
 /// Whether a stretch or a shear is none.
@@ -224,6 +231,7 @@ impl Default for Geometry {
             aspect: Aspect::Free,
             portrait: false,
             past_edge: false,
+            decided: false,
         }
     }
 }
@@ -255,16 +263,6 @@ pub const BOUNDS_FRONT: f32 = 1.0 / 16.0;
 pub const BOUNDS_REACH: f32 = 8.0;
 /// The smallest crop, as a fraction of the source's shorter side.
 pub const MIN_CROP: f32 = 0.02;
-
-/// How far in from a leaning edge of the source a moved crop stops
-/// ([`Geometry::moved_on_source`]), as a share of the source's half
-/// sides: three pixels of 6000. A crop is stored as fractions of the
-/// plane and checked again at every size the picture is drawn at; a
-/// reduced picture, whole pixels each way, is a shade another shape,
-/// and turned, a leaning edge falls elsewhere in those fractions by up
-/// to about this much. One flush with the edge at the source's size
-/// would fail there and be fitted afresh in the middle.
-const MOVE_MARGIN: f32 = 1e-3;
 
 /// What a crop laid on another frame under an angle or a keystone
 /// keeps clear of the source's edge, as a fraction of the picture's
@@ -432,6 +430,16 @@ impl Geometry {
                 Aspect::Original => self.portrait,
                 Aspect::Ratio { .. } => true,
             }
+    }
+
+    /// Whether the crop in force came out otherwise at another size
+    /// than the source's before [`Geometry::decided_at`] carried it
+    /// there: where an edge of the source leans on the plane (an
+    /// angle, a keystone, a stretch, or a shear), or an aspect is
+    /// fitted over no crop. Elsewhere a crop is checked against the
+    /// picture's own sides, the same at every size it is drawn smaller.
+    pub fn crop_depends_on_size(&self) -> bool {
+        self.resamples() || self.frames_by_aspect()
     }
 
     /// Whether a plane pixel lands between source pixels: the fine
@@ -1241,8 +1249,9 @@ impl Geometry {
     /// nearest of its points to the place asked for is the move.
     /// Nearest in a convex set never jumps further than the pointer
     /// went, never goes back against it, and slides along an edge
-    /// the pointer pushes into. It stops [`MOVE_MARGIN`] short of the
-    /// source's edges, or where it was if it started nearer.
+    /// the pointer pushes into. It may come flush with the source's
+    /// edges: the crop is decided at the source's size and carried to
+    /// every other ([`Self::decided_at`]).
     fn moved_on_source(&self, start: &Crop, dx: f32, dy: f32, w: f32, h: f32) -> Option<Crop> {
         if !self.fits(start, w, h) {
             return None;
@@ -1256,13 +1265,11 @@ impl Geometry {
         );
         let (x1, y1) = (x0 + f64::from(start.w * pw), y0 + f64::from(start.h * ph));
         let corners = [(x0, y0), (x1, y0), (x0, y1), (x1, y1)];
-        // Held [`MOVE_MARGIN`] in from the source's edges, or, on a
-        // side `start` is already nearer than that, no nearer than it
-        // is, measured in source pixels: under a keystone the same
-        // multiple of the divisor is a different distance at another
-        // depth.
-        let inset = 1.0 - f64::from(MOVE_MARGIN);
-        let (hw, hh) = (f64::from(w) / 2.0 * inset, f64::from(h) / 2.0 * inset);
+        // Held on the source, or, on a side `start` is already past
+        // by `fits`' rounding, no farther out than it is, measured in
+        // source pixels: under a keystone the same multiple of the
+        // divisor is a different distance at another depth.
+        let (hw, hh) = (f64::from(w) / 2.0, f64::from(h) / 2.0);
         let source = |c: &(f64, f64)| {
             let d = 1.0 + k[0] * c.0 + k[1] * c.1;
             (
@@ -1339,8 +1346,8 @@ impl Geometry {
                 }
             }
         }
-        // A crop already as large as fits (or nearer the edge than the
-        // margin) keeps no more room than it had, and is as large as
+        // A crop already as large as fits, or moved flush with an
+        // edge, keeps no more room than it had, and is as large as
         // `fits`' own rounding lets it be: its corners are figured in
         // `f32` about the middle of a picture thousands of pixels
         // across, a few ten-thousandths of a pixel out either way, and
@@ -1737,8 +1744,17 @@ impl Geometry {
     /// default and never stored: so a frame shot at 3:2 on a 4:3
     /// sensor shows at 3:2 until a crop is set, and the whole sensor
     /// is a crop set to it. Where the camera framed nothing, `None`.
+    ///
+    /// Whether a stored crop stands is decided by the size: `holds`
+    /// allows a fixed hundredth of a pixel, and a reduced picture,
+    /// whole pixels each way, is a shade another shape, so a crop flush
+    /// with a leaning edge can stand at one size and be refitted at
+    /// another. A renderer drawing at another size than the source's
+    /// takes the geometry [`Geometry::decided_at`] the source's, whose
+    /// crop is taken here as it is.
     pub fn effective_crop(&self, w: f32, h: f32, camera: Option<Crop>) -> Crop {
         match self.crop {
+            Some(c) if self.decided => c,
             Some(c) if self.holds(&c, w, h) => c,
             // One let past the edge that has left the bounds (a slider
             // since, which drew them in): what of it lies in them, so
@@ -1792,19 +1808,22 @@ impl Geometry {
         )
     }
 
-    /// The geometry a picture of the source is rendered under on a
-    /// frame the camera framed: the crop no crop stands for
-    /// ([`Geometry::effective_crop`] with `camera`) set in place of
-    /// none, so a renderer that takes a whole geometry and no camera
-    /// frame cuts the same picture. For the renderers alone, at the
-    /// size the picture is developed at; never an edit's to keep, since
-    /// it would turn the default into a crop the user did not set. The
-    /// geometry as it is where it stores a crop, and where the camera
-    /// framed nothing.
-    pub fn with_camera_frame(&self, w: f32, h: f32, camera: Option<Crop>) -> Geometry {
+    /// The geometry a picture of a source `w` by `h` is rendered under
+    /// at any size: the crop in force there ([`Geometry::effective_crop`]
+    /// with `camera`, the camera's frame where no crop is stored) set
+    /// as the crop and [`Geometry::decided`], so every size the picture
+    /// is drawn at, a reduced develop's, a thumbnail's, the source's
+    /// own, cuts the same fractions of the plane, and a renderer that
+    /// takes a whole geometry and no camera frame cuts the picture the
+    /// source's size cuts. `w` by `h` is the size the crop is made at,
+    /// the full develop's. For the renderers alone; never an edit's to
+    /// keep, since it would turn the default into a crop the user did
+    /// not set. The geometry as it is where it leaves the source whole.
+    pub fn decided_at(&self, w: f32, h: f32, camera: Option<Crop>) -> Geometry {
         let mut g = self.clone();
-        if self.crop.is_none() && camera.is_some() && w > 0.0 && h > 0.0 {
+        if w > 0.0 && h > 0.0 && !self.is_identity_on(w, h, camera) {
             g.crop = Some(self.effective_crop(w, h, camera));
+            g.decided = true;
         }
         g
     }
@@ -4339,22 +4358,28 @@ mod tests {
 
     /// For a renderer that takes a whole geometry: the camera's frame
     /// set as the crop where none is, the same frame; a crop of the
-    /// user's, and a frame the camera framed nothing of, left alone.
+    /// user's kept as it is, the camera's frame no part of it; and a
+    /// geometry that leaves the source whole left alone.
     #[test]
     fn a_geometry_resolved_for_a_renderer_frames_alike() {
         let g = Geometry {
             turns: 1,
             ..Geometry::default()
         };
-        let resolved = g.with_camera_frame(FW, FH, Some(BAND));
+        let resolved = g.decided_at(FW, FH, Some(BAND));
         assert!(resolved.crop.is_some());
         assert_eq!(resolved.frame(FW, FH, None), g.frame(FW, FH, Some(BAND)));
-        assert_eq!(g.with_camera_frame(FW, FH, None), g);
+        let plain = g.decided_at(FW, FH, None);
+        assert_eq!(plain.frame(FW, FH, None), g.frame(FW, FH, None));
         let set = Geometry {
             crop: Some(BAND),
             ..Geometry::default()
         };
-        assert_eq!(set.with_camera_frame(FW, FH, Some(BAND)), set);
+        assert_eq!(set.decided_at(FW, FH, Some(BAND)).crop, Some(BAND));
+        assert_eq!(
+            Geometry::default().decided_at(FW, FH, None),
+            Geometry::default()
+        );
     }
 
     /// Width over height of `c` in pixels of a plane `pw` by `ph`.
@@ -6042,48 +6067,138 @@ mod tests {
         }
     }
 
-    /// A crop is stored as fractions of the plane and checked again at
-    /// every size the picture is drawn at: halved, quartered, an
-    /// eighth, a reduced size a pixel off the source's shape, and
-    /// doubled. One moved with room to spare stops short enough of the
-    /// edges to stand at all of them.
+    /// The sizes a picture of a `w` by `h` source is drawn at besides
+    /// its own: halved, quartered, an eighth, a reduced size a pixel
+    /// off the source's shape each way, and doubled.
+    fn drawn_sizes(w: f32, h: f32) -> [(f32, f32); 6] {
+        [
+            (w / 2.0, h / 2.0),
+            (w / 4.0, h / 4.0),
+            (w / 8.0, h / 8.0),
+            ((w / 4.0).floor(), (h / 4.0).floor() + 1.0),
+            ((w / 4.0).floor() + 1.0, (h / 4.0).floor()),
+            (w * 2.0, h * 2.0),
+        ]
+    }
+
+    /// Crops flush with a leaning edge of the source, as the user makes
+    /// them at the source's size: the largest of a shape, one a handle
+    /// drew out against an edge (a side and a corner), and one moved
+    /// into an edge each of eight ways.
+    fn flush_crops(g: &Geometry, shape: f32, (w, h): (f32, f32)) -> Vec<(String, Crop)> {
+        let max = g.largest_fit((0.5, 0.5), shape, w, h);
+        let (cx, cy) = max.center();
+        let roomy = |s: f32| Crop {
+            x: cx - max.w * s / 2.0,
+            y: cy - max.h * s / 2.0,
+            w: max.w * s,
+            h: max.h * s,
+        };
+        let mut all = vec![("largest".to_string(), max)];
+        for (handle, dx, dy) in [
+            (Handle::Right, 0.5, 0.0),
+            (Handle::Top, 0.0, -0.5),
+            (Handle::BottomLeft, -0.5, 0.5),
+        ] {
+            let drawn = g.drag_within(&roomy(0.5), handle, dx, dy, None, (w, h));
+            all.push((format!("{handle:?} drawn out"), drawn));
+        }
+        for turn in 0..8 {
+            let a = turn as f32 * std::f32::consts::TAU / 8.0;
+            let (dx, dy) = (0.3 * a.cos(), 0.3 * a.sin());
+            let moved = g.drag_within(&roomy(0.9), Handle::Move, dx, dy, None, (w, h));
+            all.push((format!("moved by {dx} {dy}"), moved));
+        }
+        all
+    }
+
+    /// A stored crop flush with a leaning edge (the largest, one a
+    /// handle drew out against an edge, one moved into an edge) is
+    /// decided once, at the source's size, and is the same crop, to a
+    /// millionth of the plane, at every size the picture is drawn at:
+    /// halved, quartered, an eighth, a reduced size a pixel off the
+    /// source's shape, and doubled. At the source's own size it is the
+    /// crop it always was there; a moved one, flush with the edge, is
+    /// the crop the user left.
     #[test]
-    fn a_moved_crop_stands_at_every_size_the_picture_is_drawn_at() {
+    fn a_crop_against_a_leaning_edge_is_the_same_at_every_size_it_is_drawn_at() {
         for (w, h) in [(6000.0f32, 4000.0f32), (4640.0, 3472.0)] {
-            let sizes = [
-                (w / 2.0, h / 2.0),
-                (w / 4.0, h / 4.0),
-                (w / 8.0, h / 8.0),
-                ((w / 4.0).floor(), (h / 4.0).floor() + 1.0),
-                (w * 2.0, h * 2.0),
-            ];
             for g in &leaning() {
                 for shape in [0.75f32, 65.0 / 24.0, 1.0] {
-                    let max = g.largest_fit((0.5, 0.5), shape, w, h);
-                    let (cx, cy) = max.center();
-                    let roomy = |s: f32| Crop {
-                        x: cx - max.w * s / 2.0,
-                        y: cy - max.h * s / 2.0,
-                        w: max.w * s,
-                        h: max.h * s,
-                    };
-                    for start in [roomy(0.9), roomy(0.5)] {
-                        for turn in 0..8 {
-                            let a = turn as f32 * std::f32::consts::TAU / 8.0;
-                            let (dx, dy) = (0.3 * a.cos(), 0.3 * a.sin());
-                            let moved = g.drag_within(&start, Handle::Move, dx, dy, None, (w, h));
-                            for (sw, sh) in sizes {
-                                let said = format!(
-                                    "{} of {shape} {start:?} by {dx} {dy} at {sw}x{sh}: {moved:?}",
-                                    case_name(g, w, h)
-                                );
-                                assert!(g.fits(&moved, sw, sh), "{said}");
-                            }
+                    for (how, crop) in flush_crops(g, shape, (w, h)) {
+                        let said = format!("{} of {shape}, {how}: {crop:?}", case_name(g, w, h));
+                        let stored = Geometry {
+                            crop: Some(crop),
+                            ..g.clone()
+                        };
+                        let truth = stored.effective_crop(w, h, None);
+                        if how.starts_with("moved") {
+                            assert_eq!(truth, crop, "{said}: a move stands where it was left");
+                        }
+                        let decided = stored.decided_at(w, h, None);
+                        assert_eq!(decided.effective_crop(w, h, None), truth, "{said}");
+                        assert_eq!(decided.frame(w, h, None), stored.frame(w, h, None));
+                        for (sw, sh) in drawn_sizes(w, h) {
+                            let at = decided.effective_crop(sw, sh, None);
+                            let off = [
+                                at.x - truth.x,
+                                at.y - truth.y,
+                                at.w - truth.w,
+                                at.h - truth.h,
+                            ]
+                            .into_iter()
+                            .fold(0.0f32, |m, d| m.max(d.abs()));
+                            assert!(off <= 1e-6, "{said} at {sw}x{sh}: {at:?}");
                         }
                     }
                 }
             }
         }
+    }
+
+    /// A crop the source's size refits (a turn since left it off the
+    /// picture) is refitted once, there, and every size it is drawn at
+    /// shows that refit, not one of its own.
+    #[test]
+    fn a_crop_refitted_at_the_source_size_is_the_refit_at_every_size() {
+        for (w, h) in [(6000.0f32, 4000.0f32), (4640.0, 3472.0)] {
+            for g in &leaning() {
+                let stored = Geometry {
+                    crop: Some(Crop::of([0.0, 0.0, 1.0, 1.0])),
+                    aspect: Aspect::Ratio { w: 3.0, h: 2.0 },
+                    ..g.clone()
+                };
+                let truth = stored.effective_crop(w, h, None);
+                let decided = stored.decided_at(w, h, None);
+                for (sw, sh) in drawn_sizes(w, h) {
+                    assert_eq!(
+                        decided.effective_crop(sw, sh, None),
+                        truth,
+                        "{} at {sw}x{sh}",
+                        case_name(g, w, h)
+                    );
+                }
+            }
+        }
+    }
+
+    /// Unturned and with nothing set, a geometry leaves the source
+    /// whole and is decided as it is; a decided geometry is decided
+    /// again as it is, and never written.
+    #[test]
+    fn a_decided_geometry_is_the_renderers_alone() {
+        let whole = Geometry::default();
+        assert_eq!(whole.decided_at(6000.0, 4000.0, None), whole);
+        let g = Geometry {
+            crop: Some(Crop::of([0.3, 0.3, 0.4, 0.4])),
+            ..turned_by(10.0, false)
+        };
+        let decided = g.decided_at(6000.0, 4000.0, None);
+        assert!(decided.decided);
+        assert_eq!(decided.decided_at(6000.0, 4000.0, None), decided);
+        let json = serde_json::to_string(&decided).unwrap();
+        assert_eq!(json, serde_json::to_string(&g).unwrap());
+        assert!(!serde_json::from_str::<Geometry>(&json).unwrap().decided);
     }
 
     /// A crop as large as fits, pressed and dragged back and forth a

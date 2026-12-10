@@ -7,6 +7,8 @@ design note behind it.
 
 ### Develop
 
+- A thumbnail or preview of a turned, tilted, or sheared picture shows the crop the export shows; thumbnails of such
+  edits are made again once.
 - One bad pixel no longer spreads into a square under the **Color mixer**, and the profiled denoise
   no longer leaves a white speck where a deep black overflowed.
 - A **Heal** develops about six times quicker, its blur on every core
