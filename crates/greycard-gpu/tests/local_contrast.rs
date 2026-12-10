@@ -1177,7 +1177,7 @@ fn the_gpu_local_contrast_is_the_reference_over_random_settings() {
     });
 }
 
-/// Deterministically exercises fused patch transitions (`r = 3` vs `r = 4`)
+/// Deterministically exercises fused patch transitions (`r = 2` vs `r = 4`)
 /// and the fused/unfused cutoff (`r = 8` vs `r = 9`) across Texture, Clarity,
 /// and Structure.
 #[test]
