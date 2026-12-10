@@ -862,3 +862,4 @@ in its section; the roadmap and the changelog only point at it.
 - [§848. Kept fills at half precision, served shared](notes/848-kept-fills-at-half-precision.md) (2026-12-09)
 - [§849. Kept fills looked up quicker](notes/849-kept-fills-looked-up-quicker.md) (2026-12-09)
 - [§850. Radius-specialized and fused GPU local-contrast box filters](notes/850-gpu-local-contrast-specialized-box.md) (2026-12-09)
+- [§851. A card out of memory steps down](notes/851-a-card-out-of-memory-steps-down.md) (2026-12-10)

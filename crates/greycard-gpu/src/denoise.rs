@@ -456,9 +456,11 @@ fn means_fit(plan: &Plan) -> std::result::Result<(), String> {
 }
 
 impl Context {
-    /// Make the next denoise fail with [`Error::Gpu`] once it has begun,
-    /// as a card out of memory for its working set fails it: for a test
-    /// of what a walk does then.
+    /// Make the next denoise fail with [`Error::Gpu`] once it has begun:
+    /// for a test of what a walk does with a device error the stage's
+    /// own working set meets. Not [`Error::OutOfMemory`], which a walk
+    /// tries again once, and this fails once only; a card out of memory
+    /// has its own seam, [`Context::fail_memory_from`].
     #[doc(hidden)]
     pub fn fail_next_denoise(&self) {
         self.denoise_fails
