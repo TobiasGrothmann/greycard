@@ -39,7 +39,9 @@ section carry the switch with the crop.
 Lightroom lets a crop past the edge unless its Constrain to Warp is
 on. An import turns our switch on where Lightroom's crop is past the
 picture by more than a pixel and a half, and where a Transform has no
-crop, so the frame arrives as Lightroom had it and not drawn in.
+crop, so the frame arrives as Lightroom had it and not drawn in. The
+import's report counts those frames, on a catalog's sheet and on a card
+import's line, so black corners on an imported frame are explained.
 
 ## Left for later
 

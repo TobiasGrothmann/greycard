@@ -913,6 +913,68 @@ fn a_lightroom_xmp_that_comes_with_a_raw_is_its_first_state() {
     greycard_render::testing::remove_dir_retry(&root);
 }
 
+/// A turned crop in the XMP that Lightroom let run past the picture's
+/// edge (no Constrain Crop) lands with Past the edge on, and the line
+/// says so; one it held there is drawn in, and one on the picture is
+/// carried as it was, neither of them counted with it.
+#[test]
+fn a_lightroom_crop_let_past_the_edge_is_counted_and_said() {
+    let packet = |crop: &str| {
+        format!(
+            r#"<x:xmpmeta xmlns:x="adobe:ns:meta/">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about=""
+    xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
+   crs:Exposure2012="+1.00" crs:HasCrop="True" {crop} crs:HasSettings="True"/>
+ </rdf:RDF>
+</x:xmpmeta>"#
+        )
+    };
+    let whole = r#"crs:CropLeft="0" crs:CropTop="0" crs:CropRight="1" crs:CropBottom="1" crs:CropAngle="5""#;
+    let root = dir("lightroom-past-edge");
+    let card = root.join("card/DCIM");
+    std::fs::create_dir_all(&card).unwrap();
+    // Each its own width, so no two frames are the same bytes.
+    for (name, width, crop) in [
+        (
+            "ON",
+            300,
+            r#"crs:CropLeft="0.25" crs:CropTop="0" crs:CropRight="0.75" crs:CropBottom="1""#
+                .to_string(),
+        ),
+        ("IN", 302, format!(r#"{whole} crs:CropConstrainToWarp="1""#)),
+        ("PAST", 304, whole.to_string()),
+    ] {
+        greycard_library::fixture::write_mosaic_dng_of(
+            &card.join(format!("{name}.DNG")),
+            "RGGB",
+            "Synthetic",
+            "Mosaic",
+            (width, 200),
+        );
+        write(&card.join(format!("{name}.xmp")), packet(&crop).as_bytes());
+    }
+    let dest = root.join("to");
+    let r = go(&options(&card, &dest));
+    assert_eq!((r.frames, r.lightroom, r.past_edge), (3, 3, 1), "{r:?}");
+    let line = r.line(&dest);
+    assert!(
+        line.contains(", 1 crop reaches past the picture's edge")
+            && !line.contains("Past the edge on"),
+        "{line}"
+    );
+    let past = |name: &str| {
+        greycard_edit::Sidecar::load_as_file(&dest.join(format!("{name}.DNG")))
+            .unwrap()
+            .unwrap()
+            .current()
+            .geometry
+            .past_edge
+    };
+    assert_eq!((past("ON"), past("IN"), past("PAST")), (false, false, true));
+    greycard_render::testing::remove_dir_retry(&root);
+}
+
 /// A preset's camera profile made for another body is
 /// left off a frame, as §162 leaves it off a frame of a set.
 #[test]

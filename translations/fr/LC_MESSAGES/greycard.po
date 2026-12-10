@@ -320,6 +320,11 @@ msgstr "Aucune archive correspondante."
 msgid "Edit in"
 msgstr "Modifier dans"
 
+#. Spoken by a screen reader: a scroll bar
+#: crates/greycard-slint/ui/kit/scroll.slint
+msgid "Scroll"
+msgstr "Défiler"
+
 #: crates/greycard-slint/ui/kit/section.slint
 msgid "Reset"
 msgstr "Réinitialiser"
@@ -328,112 +333,6 @@ msgstr "Réinitialiser"
 #: crates/greycard-slint/ui/kit/slider.slint
 msgid "{} value"
 msgstr "Valeur de {}"
-
-#. Spoken by a screen reader for a thumbnail: its stars
-#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
-msgid "{n} star"
-msgid_plural "{n} stars"
-msgstr[0] "{n} étoile"
-msgstr[1] "{n} étoiles"
-
-#. Spoken by a screen reader for a thumbnail: its flag
-#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
-msgid "pick"
-msgstr "retenue"
-
-#. Spoken by a screen reader for a thumbnail: its flag
-#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
-msgid "reject"
-msgstr "rejetée"
-
-#. Spoken by a screen reader for a thumbnail: its label
-#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
-msgid "green"
-msgstr "vert"
-
-#. Spoken by a screen reader for a thumbnail: its label
-#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
-msgid "red"
-msgstr "rouge"
-
-#. Spoken by a screen reader for a thumbnail: its label
-#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
-msgid "yellow"
-msgstr "jaune"
-
-#. Spoken by a screen reader for a thumbnail: its label
-#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
-msgid "blue"
-msgstr "bleu"
-
-#. Spoken by a screen reader for a thumbnail: its label
-#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
-msgid "purple"
-msgstr "violet"
-
-#. A thumbnail's tip: the picture is made from the frame's edit
-#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
-#, fuzzy
-msgid "Showing the edit"
-msgstr "Afficher la barre de filtres"
-
-#. A thumbnail's tip: the picture is the camera's own preview
-#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
-#, fuzzy
-msgid "Showing the camera preview"
-msgstr "aperçu de l'appareil"
-
-#. A thumbnail's tip and badge: making the picture from the edit failed
-#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
-#, fuzzy
-msgid "Couldn't render the edit"
-msgstr "Impossible de joindre GitHub"
-
-#. A thumbnail's tip and badge: the picture from the edit is on its way
-#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
-#, fuzzy
-msgid "Updating to show the edit..."
-msgstr "Ne fait pas partie des modifications."
-
-#. Spoken by a screen reader: a thumbnail's badge
-#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
-msgid "Edited"
-msgstr "Modifiée"
-
-#. Spoken by a screen reader: a thumbnail's badge
-#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
-msgid "Exported"
-msgstr "Exportée"
-
-#. Spoken by a screen reader: a thumbnail's badge
-#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
-msgid "In a collection"
-msgstr "Dans une collection"
-
-#. Spoken by a screen reader: a thumbnail's badge
-#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
-msgid "With the camera's JPEG"
-msgstr "Avec le JPEG de l'appareil"
-
-#. Spoken by a screen reader: a thumbnail's stack badge
-#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
-msgid "Frame {} of a stack of {}, open"
-msgstr "Photo {} d'une pile de {}, ouverte"
-
-#. Spoken by a screen reader: a thumbnail's stack badge
-#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
-msgid "Stack of {}"
-msgstr "Pile de {}"
-
-#. Spoken by a screen reader: a thumbnail's version badge
-#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
-msgid "Version {}"
-msgstr "Version {}"
-
-#. Spoken by a screen reader: a scroll bar
-#: crates/greycard-slint/ui/kit/scroll.slint
-msgid "Scroll"
-msgstr "Défiler"
 
 #: crates/greycard-slint/ui/panel/archive-sheet.slint
 msgid "To this folder:"
@@ -1896,6 +1795,13 @@ msgstr "Note"
 #: crates/greycard-slint/ui/panel/frame-menu.slint
 msgid "No stars"
 msgstr "Aucune étoile"
+
+#. Spoken by a screen reader for a thumbnail: its stars
+#: crates/greycard-slint/ui/panel/frame-menu.slint
+msgid "{n} star"
+msgid_plural "{n} stars"
+msgstr[0] "{n} étoile"
+msgstr[1] "{n} étoiles"
 
 #: crates/greycard-slint/ui/panel/frame-menu.slint
 msgid "Pick"
@@ -3468,6 +3374,100 @@ msgstr "Tracez deux lignes le long d'éléments qui devraient être verticaux"
 msgid "Drag along two lines that should lie flat"
 msgstr "Tracez deux lignes le long d'éléments qui devraient être horizontaux"
 
+#. Spoken by a screen reader for a thumbnail: its flag
+#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
+msgid "pick"
+msgstr "retenue"
+
+#. Spoken by a screen reader for a thumbnail: its flag
+#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
+msgid "reject"
+msgstr "rejetée"
+
+#. Spoken by a screen reader for a thumbnail: its label
+#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
+msgid "green"
+msgstr "vert"
+
+#. Spoken by a screen reader for a thumbnail: its label
+#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
+msgid "red"
+msgstr "rouge"
+
+#. Spoken by a screen reader for a thumbnail: its label
+#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
+msgid "yellow"
+msgstr "jaune"
+
+#. Spoken by a screen reader for a thumbnail: its label
+#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
+msgid "blue"
+msgstr "bleu"
+
+#. Spoken by a screen reader for a thumbnail: its label
+#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
+msgid "purple"
+msgstr "violet"
+
+#. A thumbnail's tip: the picture is made from the frame's edit
+#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
+#, fuzzy
+msgid "Showing the edit"
+msgstr "Afficher la barre de filtres"
+
+#. A thumbnail's tip: the picture is the camera's own preview
+#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
+#, fuzzy
+msgid "Showing the camera preview"
+msgstr "aperçu de l'appareil"
+
+#. A thumbnail's tip and badge: making the picture from the edit failed
+#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
+#, fuzzy
+msgid "Couldn't render the edit"
+msgstr "Impossible de joindre GitHub"
+
+#. A thumbnail's tip and badge: the picture from the edit is on its way
+#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
+#, fuzzy
+msgid "Updating to show the edit..."
+msgstr "Ne fait pas partie des modifications."
+
+#. Spoken by a screen reader: a thumbnail's badge
+#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
+msgid "Edited"
+msgstr "Modifiée"
+
+#. Spoken by a screen reader: a thumbnail's badge
+#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
+msgid "Exported"
+msgstr "Exportée"
+
+#. Spoken by a screen reader: a thumbnail's badge
+#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
+msgid "In a collection"
+msgstr "Dans une collection"
+
+#. Spoken by a screen reader: a thumbnail's badge
+#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
+msgid "With the camera's JPEG"
+msgstr "Avec le JPEG de l'appareil"
+
+#. Spoken by a screen reader: a thumbnail's stack badge
+#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
+msgid "Frame {} of a stack of {}, open"
+msgstr "Photo {} d'une pile de {}, ouverte"
+
+#. Spoken by a screen reader: a thumbnail's stack badge
+#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
+msgid "Stack of {}"
+msgstr "Pile de {}"
+
+#. Spoken by a screen reader: a thumbnail's version badge
+#: crates/greycard-slint/ui/widgets/thumb-chrome.slint
+msgid "Version {}"
+msgstr "Version {}"
+
 #: crates/greycard-ui/src/adapter.rs
 msgid "Vulkan or DX12"
 msgstr "Vulkan ou DX12"
@@ -3905,6 +3905,12 @@ msgstr ", {} déjà présents"
 #: crates/greycard-ui/src/import.rs
 msgid ", {} with a Lightroom edit"
 msgstr ", {} avec des modifications Lightroom"
+
+#: crates/greycard-ui/src/import.rs
+msgid ", {n} crop reaches past the picture's edge"
+msgid_plural ", {n} crops reach past the picture's edge"
+msgstr[0] ""
+msgstr[1] ""
 
 #: crates/greycard-ui/src/import.rs
 msgid ", {} renamed with -1 (the name was another file's)"

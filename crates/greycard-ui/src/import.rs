@@ -455,6 +455,9 @@ pub struct Report {
     pub profile_left_off: usize,
     /// Frames whose edit came from the Lightroom XMP beside them.
     pub lightroom: usize,
+    /// Of them, those whose crop reaches past the picture's edge with
+    /// Past the edge on, as Lightroom had it: black there on export.
+    pub past_edge: usize,
     /// The stop was asked for before the last frame.
     pub canceled: bool,
     /// The file that stopped the import, and why.
@@ -529,6 +532,10 @@ impl Report {
         if self.lightroom > 0 {
             s.push_str(&tr!(", {} with a Lightroom edit", self.lightroom));
         }
+        if self.past_edge > 0 {
+            s.push_str(&tr!(", {n} crop reaches past the picture's edge"
+                | ", {n} crops reach past the picture's edge" % self.past_edge));
+        }
         if self.renamed > 0 {
             s.push_str(&tr!(
                 ", {} renamed with -1 (the name was another file's)",
@@ -575,7 +582,8 @@ pub fn log_report(opts: &Options, scan: &Scan, report: &Report) {
     let line = format!(
         "import: {} to {}: {} of {} imported ({} files, {} bytes in {:.2} s, {:.1} MB/s), \
          {} backed up{}, {} already there, {} renamed, {} companions not copied, \
-         {} given {}, profile left off {}, {} with a Lightroom edit, {} left on the card, \
+         {} given {}, profile left off {}, {} with a Lightroom edit ({} past the edge), \
+         {} left on the card, \
          {} folders unread{}{}",
         opts.source.display(),
         opts.destination.display(),
@@ -599,6 +607,7 @@ pub fn log_report(opts: &Options, scan: &Scan, report: &Report) {
             .map_or_else(|| "no preset".to_string(), |p| format!("\"{}\"", p.name)),
         report.profile_left_off,
         report.lightroom,
+        report.past_edge,
         scan.left.len(),
         report.unreadable,
         if report.canceled { "; stopped" } else { "" },
@@ -1788,10 +1797,12 @@ fn import_one(run: &mut Run<'_>, item: &Item, seq: usize, report: &mut Report) -
             .unwrap_or_default();
         // A first `.gcd` keeps the camera's stars, laid here as read.
         greycard_edit_io::on_disk::camera_stars_on_first(&frame, &mut sidecar);
-        if greycard_edit_io::lightroom::beside::take_and_save(&frame, &mut sidecar, placement)
-            .is_some_and(|t| t.saved)
+        if let Some(taken) =
+            greycard_edit_io::lightroom::beside::take_and_save(&frame, &mut sidecar, placement)
+                .filter(|t| t.saved)
         {
             report.lightroom += 1;
+            report.past_edge += usize::from(taken.cropped.past_edge());
         }
     }
     if let (Some(preset), Some(placement)) = (&opts.preset, opts.placement) {
