@@ -971,7 +971,7 @@ pub(crate) fn turn_frames(
         // the develop's words, and when it lands.
         if let Some(words) = &refused {
             app.set_status(words.as_str().into());
-            st.develop.status_after_develop = Some((st.develop.generation, words.clone()));
+            crate::panel::plate::stash(st, crate::panel::plate::Said::Stays(words.clone()));
         }
     }
     app.window().request_redraw();
@@ -2853,6 +2853,7 @@ fn follow_paths(st: &mut State, was: &Path, to: &Path) {
                 preset_folds: _,
                 preset_group_asked: _,
                 status_after_develop: _,
+                plate: _,
                 hint: _,
                 peek: _,
                 held: _,
@@ -3679,7 +3680,7 @@ fn meta_on(
     if let Some(said) = said {
         let mut st = state.borrow_mut();
         if st.develop.generation != generation && st.culling.cull.is_none() {
-            st.develop.status_after_develop = Some((st.develop.generation, said.clone()));
+            crate::panel::plate::stash(&mut st, crate::panel::plate::Said::Stays(said.clone()));
         }
         app.set_status(said.into());
     }
@@ -4149,7 +4150,11 @@ pub(crate) fn install(app: &App, state: &Rc<Shared>, worker: &Rc<Worker>) {
                     };
                     match chosen {
                         Ok(Some(dir)) => open_folder(&state, &app, &worker, &dir),
-                        Ok(None) => app.set_status(tr!("open folder canceled").into()),
+                        Ok(None) => crate::panel::plate::say_done(
+                            &mut state.borrow_mut(),
+                            &app,
+                            tr!("open folder canceled"),
+                        ),
                         Err(e) => {
                             tracing::warn!("file chooser: {e:#}");
                             app.set_status(chooser::chooser_failed(&e).into());

@@ -1127,6 +1127,7 @@ impl State {
                 preset_folds: Vec::new(),
                 preset_group_asked: None,
                 status_after_develop: None,
+                plate: Default::default(),
                 hint: None,
                 peek: None,
                 original: Default::default(),
