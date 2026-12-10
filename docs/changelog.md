@@ -7,6 +7,8 @@ design note behind it.
 
 ### Develop
 
+- One bad pixel no longer spreads into a square under the **Color mixer**, and the profiled denoise
+  no longer leaves a white speck where a deep black overflowed.
 - A **Heal** develops about six times quicker, its blur on every core
   ([pull request 526](https://github.com/jessolmstead/greycard/pull/526),
   [§847](https://github.com/jessolmstead/greycard/blob/master/docs/notes/847-the-heal-blur-on-every-core.md)).

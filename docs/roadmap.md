@@ -252,6 +252,13 @@ What we mean to build, in no order within a theme.
       corrupt or crafted raw can take the decode down. Wants raising
       upstream with a bound against the file's length (found fuzzing
       the Canon mode reader, 2026-11-17)
+- [ ] AMaZE's direction weights summed stably: where all four sit
+      near 0 or 1 the sum cancels and a fast-math driver may differ
+      from the reference; it changes renders, so with a process bump
+- [ ] The profiled denoise's inverse just past its pole: a value in
+      the narrow band above it still comes back far too bright;
+      tried first on a real low-noise-floor profile with noisy
+      black, and a process bump if the reach widens
 
 ### Masks, fill, and models
 

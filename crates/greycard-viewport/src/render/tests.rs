@@ -60,6 +60,15 @@ fn the_shaders_agx_white_past_is_the_cpus() {
     );
 }
 
+/// The means leave out the texels the render crate's leave out.
+#[test]
+fn the_shaders_tap_limit_is_the_cpus() {
+    assert_eq!(
+        shader_literal("TAP_LIMIT"),
+        greycard_render::finish::TAP_LIMIT
+    );
+}
+
 /// The shader's fade of the color shifts at black is the render
 /// crate's exactly.
 #[test]
@@ -4413,10 +4422,32 @@ fn bw_both_sides(
     edit: &greycard_edit::Edit,
     draw: BwDraw,
 ) -> (f32, f32, f32) {
+    bw_both_sides_poisoned(device, queue, edit, draw, &[])
+}
+
+/// [`bw_both_sides`] with the texels at `poison` made NaN in the
+/// texture, every other one an infinity, as a device's develop may
+/// leave them: those pixels are left out of the measure with the pixels
+/// beside them, and every other is a number on the CPU's side.
+fn bw_both_sides_poisoned(
+    device: &gpu::Device,
+    queue: &gpu::Queue,
+    edit: &greycard_edit::Edit,
+    draw: BwDraw,
+    poison: &[(usize, usize)],
+) -> (f32, f32, f32) {
     use greycard_render::finish::{Reference, finish_pixel_with, local_ab, wide_lab_at};
     let (w, h) = (64usize, 40usize);
     let image = bw_frame(w, h);
-    let halves = Halves::from_image(&image, None);
+    let mut halves = Halves::from_image(&image, None);
+    for (k, &(x, y)) in poison.iter().enumerate() {
+        let v = if k % 2 == 0 {
+            half::f16::NAN
+        } else {
+            half::f16::INFINITY
+        };
+        halves.pixels[(y * w + x) * 4..(y * w + x) * 4 + 3].fill(v);
+    }
     let mut renderer = Renderer::new(device, queue);
     let k = match draw {
         BwDraw::Halved => 2,
@@ -4476,6 +4507,16 @@ fn bw_both_sides(
     for y in 0..vh {
         for x in 0..vw {
             let (sx, sy) = (x / k, y / k);
+            // The poisoned texels, and the pixels the picture's own
+            // read filters them into: a filter's tap of no weight on
+            // a NaN is a NaN, a texel each way at most.
+            let (tx, ty) = (sx + ox, sy + oy);
+            if poison
+                .iter()
+                .any(|&(px, py)| tx.abs_diff(px) <= 1 && ty.abs_diff(py) <= 1)
+            {
+                continue;
+            }
             let i = sy * fw + sx;
             let at = |r: Option<Reference>| {
                 finish_pixel_with(
@@ -4495,6 +4536,10 @@ fn bw_both_sides(
                 mean: local[i],
                 wide: Some(wide[i]),
             }));
+            assert!(
+                cpu.iter().all(|v| v.is_finite()),
+                "({x}, {y}): the CPU's {cpu:?}"
+            );
             moved = moved.max((cpu[1] - at(None)[1]).abs());
             let gpu = shown.get_pixel(x as u32, y as u32);
             let gpu = [0, 1, 2].map(|c| f32::from(gpu[c]) / 255.0);
@@ -4539,6 +4584,34 @@ fn the_black_and_white_on_the_gpu_is_the_cpus() {
         // picture on the noisy skin.
         assert!(moved > 3.0, "{draw:?}: {moved}");
         assert!(color <= 1.5 && apart <= 1.5, "{draw:?}: {color} {apart}");
+    }
+}
+
+/// A texel that is no number in the developed picture leaves no square
+/// about it under the mixer or the black and white: the means about
+/// its neighbors leave it out on both sides, and every pixel past the
+/// ones the picture's own read filters it into is the CPU's.
+#[test]
+fn a_texel_that_is_no_number_leaves_no_square() {
+    let Some((device, queue)) = device("the means' NaN check") else {
+        return;
+    };
+    // NaN inside the frame and at its edge, an infinity inside.
+    let poison = [(20, 20), (40, 12), (0, 7)];
+    let mut mixer = greycard_edit::Edit::default();
+    mixer.mixer.enabled = true;
+    mixer.mixer.luminance[0] = -1.5;
+    mixer.mixer.luminance[1] = 1.5;
+    let mut bw = greycard_edit::Edit::default();
+    bw.bw.enabled = true;
+    bw.bw.weights[0] = -0.6;
+    bw.bw.strength = 2.0;
+    for (what, edit) in [("mixer", &mixer), ("black and white", &bw)] {
+        let (apart, _, moved) =
+            bw_both_sides_poisoned(&device, &queue, edit, BwDraw::Whole, &poison);
+        eprintln!("{what} about a NaN: GPU {apart:.2} levels from the CPU");
+        assert!(moved > 3.0, "{what}: the mean is read ({moved})");
+        assert!(apart <= 1.5, "{what}: {apart} levels apart");
     }
 }
 

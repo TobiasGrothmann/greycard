@@ -982,6 +982,15 @@ mod tests {
         .unwrap_or_else(|e| panic!("denoise.wgsl: {e:?}"));
     }
 
+    /// The shader gives the series way near its pole where the
+    /// reference does.
+    #[test]
+    fn the_shaders_pole_reach_is_the_references() {
+        use greycard_core::develop::denoise::POLE_REACH;
+        let line = format!("const POLE_REACH: f32 = 1.0 / {:.1};", 1.0 / POLE_REACH);
+        assert!(include_str!("denoise.wgsl").contains(&line), "{line}");
+    }
+
     /// The uniform sits where the WGSL puts it.
     #[test]
     fn the_params_are_laid_out_as_the_shader_reads_them() {
