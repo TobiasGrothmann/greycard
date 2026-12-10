@@ -7,6 +7,9 @@ design note behind it.
 
 ### Develop
 
+- **Texture**, **Clarity**, and **Structure** run about twice as quick on the graphics card
+  ([pull request 392](https://github.com/jessolmstead/greycard/pull/392),
+  [§850](https://github.com/jessolmstead/greycard/blob/master/docs/notes/850-gpu-local-contrast-specialized-box.md)).
 - A thumbnail or preview of a turned, tilted, or sheared picture shows the crop the export shows; thumbnails of such
   edits are made again once.
 - One bad pixel no longer spreads into a square under the **Color mixer**, and the profiled denoise
