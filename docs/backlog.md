@@ -967,6 +967,11 @@ What a landing or a review left behind, too fine to plan from alone. Read a them
       no such file at hand
 - [ ] No test shows a DNG's OpcodeList2 GainMaps applied exactly once
       under the own render: the fixture's gains are one (§839's review)
+- [ ] A GoPro HERO9's GPR clips near 15550 under a declared white of
+      16383, so a clipped sun turns magenta; read the clip level from
+      the frame (§846)
+- [ ] A GoPro's fisheye has no lensfun profile, so a GPR opens
+      uncorrected (§846)
 
 ### Masks, fill, and models
 

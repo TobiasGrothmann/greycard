@@ -857,3 +857,4 @@ in its section; the roadmap and the changelog only point at it.
 - [§843. The CI's tests under nextest](notes/843-the-ci-tests-under-nextest.md) (2026-12-09)
 - [§844. A crop past the picture's edge](notes/844-a-crop-past-the-pictures-edge.md) (2026-12-09)
 - [§845. A body's name is matched in order](notes/845-a-body-is-matched-in-order.md) (2026-12-09)
+- [§846. GoPro GPR through a VC-5 decoder](notes/846-gopro-gpr-through-a-vc-5-decoder.md) (2026-12-09)
