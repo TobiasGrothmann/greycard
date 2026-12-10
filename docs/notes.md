@@ -858,3 +858,6 @@ in its section; the roadmap and the changelog only point at it.
 - [§844. A crop past the picture's edge](notes/844-a-crop-past-the-pictures-edge.md) (2026-12-09)
 - [§845. A body's name is matched in order](notes/845-a-body-is-matched-in-order.md) (2026-12-09)
 - [§846. GoPro GPR through a VC-5 decoder](notes/846-gopro-gpr-through-a-vc-5-decoder.md) (2026-12-09)
+- [§847. The heal blur on every core](notes/847-the-heal-blur-on-every-core.md) (2026-12-09)
+- [§848. Kept fills at half precision, served shared](notes/848-kept-fills-at-half-precision.md) (2026-12-09)
+- [§849. Kept fills looked up quicker](notes/849-kept-fills-looked-up-quicker.md) (2026-12-09)
