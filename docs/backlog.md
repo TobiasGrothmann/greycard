@@ -168,6 +168,10 @@ Requests nobody has agreed to yet. A line here is not a promise.
 - [ ] A large generative fill beside film grain: scaled into the
       1024 window and back, it comes out softer than the scan around
       it (discussion 59, 2026-11-23)
+- [ ] A Curvature on the Linear mask that bends the gradient into an arc
+      with the fade following it, set by a slider or the wheel over the
+      middle handle, zero as today, as darktable's gradient mask has
+      (issue 512)
 
 ### Develop tools and film
 
@@ -453,6 +457,9 @@ Requests nobody has agreed to yet. A line here is not a promise.
       (issue 123, 2026-11-12)
 - [ ] A choice of file types in the Import sheet, such as raws only, so
       JPEGs or other kinds can be left out of a copy (discussion 59)
+- [ ] Hierarchical keywords from the slash paths: a tree view of
+      keywords, a place to rename and move them, and a filter on a
+      parent keyword that finds its children (issue 505)
 
 ### Merge: HDR, panorama, and focus stacks
 
@@ -465,6 +472,9 @@ Requests nobody has agreed to yet. A line here is not a promise.
       (discussion 59, 2026-11-23)
 - [ ] A panorama's alignment adjusted by hand where the fit is
       slightly off (discussion 59, 2026-11-23)
+- [ ] A summary of the frames of a focus stack that hold sharp detail,
+      as ReeStack's "In focus: 18–53 (of 1–79)", for picking the frames
+      to merge (issue 508)
 
 ### Export and interop with other apps
 
@@ -541,6 +551,9 @@ Requests nobody has agreed to yet. A line here is not a promise.
 - [ ] A Subfolder that climbs from the raw's folder, such as `../Output`
       beside a Capture One session's Capture folder, revisiting §242's
       refusal of `..` (issue 487)
+- [ ] Edit in handing a raw-taking app its files as a list in a
+      temporary file, as DxO PureRAW expects, removed once every result
+      is back (issue 208)
 
 ### Speed and memory
 
@@ -655,8 +668,8 @@ Requests nobody has agreed to yet. A line here is not a promise.
       perspective guide's and the level's with them, thin on a dense
       screen (issue 307)
 - [ ] The metering mode and the exposure compensation beside a
-      frame's other capture data, and that data in a tooltip over a
-      frame in the Library (a tester, 2026-12-02)
+      frame's other capture data, in the panel and in the tooltip
+      over a frame (§842; a tester, 2026-12-02)
 - [ ] History grouped by tool: a run of steps on one tool folded into
       one line that opens, so the timeline reads clean and nothing is
       lost
@@ -774,6 +787,8 @@ Requests nobody has agreed to yet. A line here is not a promise.
 - [ ] A clearer name for the Lens section's From the file, which
       reads as the raw's own corrections (issue 189). The owner's
       wording
+- [ ] Focus peaking with an absolute floor, so a frame with nothing
+      sharp paints nothing (issue 513)
 
 ## Leftovers
 

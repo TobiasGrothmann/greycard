@@ -6,7 +6,7 @@
 # there are cores, across every test binary together; `cargo test` runs
 # the binaries in turn and leaves cores idle in the small ones and in
 # the long tail of a large one. No test needed a group or a limit to
-# pass that way (docs/notes/the-ci-tests-under-nextest.md): the locks
+# pass that way (docs/notes/843-the-ci-tests-under-nextest.md): the locks
 # the tests hold guard a process's own statics, the scratch directories
 # carry the process id, and every GPU test already makes a device of
 # its own.

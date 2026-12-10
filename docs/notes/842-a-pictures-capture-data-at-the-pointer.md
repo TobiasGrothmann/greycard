@@ -1,4 +1,4 @@
-# A picture's capture data at the pointer
+# §842. A picture's capture data at the pointer
 
 *2026-12-08*
 
@@ -38,3 +38,6 @@ view is for looking, there is none.
 Left for later, with the backlog's item on them: the metering mode
 and the exposure compensation, which the index does not keep yet, and
 the picture's pixel size, which it does not keep either.
+
+This takes back one line of §609, where the cell's picture said nothing:
+the name's tip is as it was, and the picture now has this one.

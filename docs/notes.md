@@ -853,3 +853,5 @@ in its section; the roadmap and the changelog only point at it.
 - [§839. A gain table without a tone curve](notes/839-a-gain-table-without-a-tone-curve.md) (2026-12-08)
 - [§840. The learned pair's plain demosaic on the GPU](notes/840-the-learned-pairs-plain-demosaic-on-the-gpu.md) (2026-12-07)
 - [§841. Texture's edge guard loosened](notes/841-textures-edge-guard-loosened.md) (2026-12-09)
+- [§842. A picture's capture data at the pointer](notes/842-a-pictures-capture-data-at-the-pointer.md) (2026-12-08)
+- [§843. The CI's tests under nextest](notes/843-the-ci-tests-under-nextest.md) (2026-12-09)

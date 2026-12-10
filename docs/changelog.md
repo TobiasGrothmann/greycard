@@ -59,12 +59,16 @@ design note behind it.
 
 ### Interface
 
+- The options of a segmented row hold still when the choice changes: the chosen one's bolder label no longer shifts its neighbors
+  ([pull request 521](https://github.com/jessolmstead/greycard/pull/521)).
 - **Support greycard** in Settings, About opens the project's Ko-fi page.
 - The keyword suggestions show in Develop: at the foot of the panel the list opened out of view
   ([discussion 59](https://github.com/jessolmstead/greycard/discussions/59)).
 
 ### Library
 
+- Resting the pointer on a picture in the grid or the filmstrip shows its capture data in a tooltip
+  ([§842](https://github.com/jessolmstead/greycard/blob/master/docs/notes/842-a-pictures-capture-data-at-the-pointer.md)).
 - The filter bar wraps in a narrow window, so every color label stays in view beside the search field
   ([§834](https://github.com/jessolmstead/greycard/blob/master/docs/notes/834-the-grid-headers-filter-bar-wraps.md)).
 - A folder of HEIF files, a Fujifilm camera's `.HIF` among them, no longer hangs the window on a
@@ -96,6 +100,8 @@ design note behind it.
 
 ### Masks
 
+- A shape's **Invert** tooltip goes away when the pointer leaves after a click
+  ([pull request 520](https://github.com/jessolmstead/greycard/pull/520)).
 - With more than 16 masks, the viewport and an export on the processor sharpen by the same 16 as the
   graphics card ([pull request 415](https://github.com/jessolmstead/greycard/pull/415)).
 - A **Depth** mask selects by distance, from a depth map a model estimates on your machine; the
