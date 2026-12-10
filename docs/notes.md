@@ -856,3 +856,4 @@ in its section; the roadmap and the changelog only point at it.
 - [§842. A picture's capture data at the pointer](notes/842-a-pictures-capture-data-at-the-pointer.md) (2026-12-08)
 - [§843. The CI's tests under nextest](notes/843-the-ci-tests-under-nextest.md) (2026-12-09)
 - [§844. A crop past the picture's edge](notes/844-a-crop-past-the-pictures-edge.md) (2026-12-09)
+- [§845. A body's name is matched in order](notes/845-a-body-is-matched-in-order.md) (2026-12-09)

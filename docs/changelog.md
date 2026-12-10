@@ -7,6 +7,8 @@ design note behind it.
 
 ### Develop
 
+- A Fujifilm X-T100 no longer takes the X100T's lens corrections; several Nikon 1 and early Canon EOS bodies are matched right too
+  ([§845](https://github.com/jessolmstead/greycard/blob/master/docs/notes/845-a-body-is-matched-in-order.md)).
 - **Past the edge** in Crop lets a crop reach past the picture after a turn or a perspective; the uncovered corners export black
   ([§844](https://github.com/jessolmstead/greycard/blob/master/docs/notes/844-a-crop-past-the-pictures-edge.md)).
 - Texture reaches fur, grass, and other strong fine detail: about twice the lift at +100, with grain lifted no more than before
