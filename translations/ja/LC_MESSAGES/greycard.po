@@ -7579,6 +7579,10 @@ msgid "finishing the move... the window closes once it has landed"
 msgstr "{}を仕上げています... 完了するとウィンドウが閉じます"
 
 #: crates/greycard-ui/src/panel/move_frames.rs
+msgid "frames cannot be moved out of an archive root"
+msgstr ""
+
+#: crates/greycard-ui/src/panel/move_frames.rs
 msgid "frames cannot be moved into an archive root"
 msgstr ""
 
@@ -7639,6 +7643,11 @@ msgstr[0] "{n}枚を読み込み中..."
 #, fuzzy
 msgid "the move could not be started; nothing was moved"
 msgstr "削除を開始できませんでした。何も削除されていません"
+
+#: crates/greycard-ui/src/panel/move_frames.rs
+#, fuzzy
+msgid "the move stopped on an error"
+msgstr "ブラウザーでガイドを開きました"
 
 #: crates/greycard-ui/src/panel/move_frames.rs
 #, fuzzy

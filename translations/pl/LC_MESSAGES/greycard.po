@@ -7993,6 +7993,10 @@ msgid "finishing the move... the window closes once it has landed"
 msgstr "kończenie {}... okno zamknie się po zakończeniu"
 
 #: crates/greycard-ui/src/panel/move_frames.rs
+msgid "frames cannot be moved out of an archive root"
+msgstr ""
+
+#: crates/greycard-ui/src/panel/move_frames.rs
 msgid "frames cannot be moved into an archive root"
 msgstr ""
 
@@ -8057,6 +8061,11 @@ msgstr[2] "importowanie {n} zdjęć..."
 #, fuzzy
 msgid "the move could not be started; nothing was moved"
 msgstr "nie udało się rozpocząć usuwania; nic nie usunięto"
+
+#: crates/greycard-ui/src/panel/move_frames.rs
+#, fuzzy
+msgid "the move stopped on an error"
+msgstr "podręcznik otwarto w przeglądarce"
 
 #: crates/greycard-ui/src/panel/move_frames.rs
 #, fuzzy
