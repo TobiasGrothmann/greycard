@@ -3,6 +3,17 @@
 What's new in each version, newest first. Each item links to the
 design note behind it.
 
+## 0.15.0
+
+### Interface
+
+- Library, Develop, and Settings are on a strip at the left, the Develop tools on one at the right, and Help in a top bar
+  ([§858](https://github.com/jessolmstead/greycard/blob/master/docs/notes/858-strips-and-a-top-bar-around-the-workspace.md)).
+- Metadata has a place of its own, **Info** (**I**), with a card for the frame in hand, in Develop and beside the grid
+  ([§858](https://github.com/jessolmstead/greycard/blob/master/docs/notes/858-strips-and-a-top-bar-around-the-workspace.md)).
+- The grid, Cull, and Develop each remember which of their sidebars are put away
+  ([§858](https://github.com/jessolmstead/greycard/blob/master/docs/notes/858-strips-and-a-top-bar-around-the-workspace.md)).
+
 ## 0.14.1
 
 ### Develop
