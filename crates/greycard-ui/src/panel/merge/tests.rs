@@ -991,6 +991,62 @@ fn the_row_is_offered_on_a_merge_it_can_make_again() {
     r.done();
 }
 
+/// A window on its Develop tab, tall enough that the panel, which
+/// builds only what it shows, builds the Noise section open, as on a
+/// merge the row is offered on.
+fn merge_noise() -> (App, Rc<crate::Shared>, Rc<Worker>) {
+    let app = window(1);
+    let (state, worker) = state_for(&app, crate::testing::folder(1));
+    app.window()
+        .set_size(slint::LogicalSize::new(1500.0, 6000.0));
+    app.set_panel_tab("Develop".into());
+    app.set_raw_input(true);
+    app.set_collapsed_noise(false);
+    app.set_merge_again_shown(true);
+    crate::testing::settle(&app);
+    (app, state, worker)
+}
+
+/// The Noise section's mode, as its row says it.
+fn noise_mode(app: &App) -> String {
+    crate::testing::all_by_id(app, "NoiseSection::mode-choice")
+        .first()
+        .expect("the mode row")
+        .query_descendants()
+        .match_id("Segmented::seg")
+        .find_all()
+        .into_iter()
+        .find(|s| s.accessible_checked() == Some(true))
+        .and_then(|s| crate::testing::key_of(&s))
+        .unwrap_or_default()
+}
+
+/// On a merge the frames' tier acts on no develop of it, and the
+/// profiled denoise still does: with it on, the section says
+/// Profiled and shows its Strength, whatever tier the row holds; off,
+/// a tier held is Learned, and none is Off.
+#[test]
+fn a_merge_says_its_profiled_denoise_and_keeps_its_strength() {
+    let (app, _state, _worker) = merge_noise();
+    let strength = "NoiseSection::strength-slider";
+    let shown = |denoise: bool, tier: &str| {
+        app.set_denoise(denoise);
+        app.set_merge_again_tier(tier.into());
+        crate::testing::settle(&app);
+        (noise_mode(&app), crate::testing::count_id(&app, strength))
+    };
+    assert_eq!(shown(true, "off"), ("profiled".into(), 1));
+    assert_eq!(shown(false, "off"), ("off".into(), 0));
+    assert_eq!(shown(true, "balanced"), ("profiled".into(), 1));
+    assert_eq!(shown(false, "balanced"), ("learned".into(), 0));
+    // Profiled picked from Learned turns it on, its strength shown.
+    crate::testing::click_segment(&app, "NoiseSection::mode-choice", "profiled");
+    crate::testing::settle(&app);
+    assert!(app.get_denoise());
+    assert_eq!(noise_mode(&app), "profiled");
+    assert_eq!(crate::testing::count_id(&app, strength), 1);
+}
+
 /// Pressed, the row makes the open merge again with its frames
 /// denoised (the network the plain demosaic), over its file: the
 /// status says the merge's lines, the file keeps its name, its

@@ -234,9 +234,10 @@ export component NoiseSection inherits Section {
     // in for the demosaic and the profiled denoise both, so a tier set
     // is the learned mode whatever the profiled switch says. On a merge
     // the learned tier is the row's that makes it again, never the
-    // edit's.
+    // edit's: it acts on the frames, not this develop, so the profiled
+    // switch, which still runs here, wins.
     property <string> mode: root.again
-        ? (root.again-tier != "off" ? "learned" : root.denoise ? "profiled" : "off")
+        ? (root.denoise ? "profiled" : root.again-tier != "off" ? "learned" : "off")
         : (root.denoise-learned != "off" ? "learned" : root.denoise ? "profiled" : "off");
     // The tier the learned mode comes back at: the last one chosen.
     property <string> last-tier: "balanced";
