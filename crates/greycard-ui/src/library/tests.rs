@@ -4363,6 +4363,112 @@ fn a_local_root_back_mid_walk_is_walked_again_and_a_share_is_not() {
     crate::testing::remove_dir_retry(&dir);
 }
 
+/// A guard whose walks are held at their first file: `began` says the
+/// walk is there, and it goes on when the test sends on, or drops, the
+/// sender handed back, pass or fail.
+fn held_at_first_file() -> (Guard, mpsc::Receiver<()>, mpsc::Sender<()>) {
+    let (began, begun) = mpsc::channel::<()>();
+    let (go, gone) = mpsc::channel::<()>();
+    let held = Mutex::new(Some((began, gone)));
+    let guard = Guard {
+        each_file: Some(Arc::new(move |_: &Path| {
+            let first = held.lock().unwrap().take();
+            if let Some((began, gone)) = first {
+                let _ = began.send(());
+                let _ = gone.recv();
+            }
+        })),
+        ..network_guard(Box::new(|_| true))
+    };
+    (guard, begun, go)
+}
+
+/// The paths of the passes that land until `marker`'s does: a root polled
+/// after the asks under test, whose walk goes behind whatever they queued.
+fn landed_before(indexer: &Indexer, rx: &mpsc::Receiver<Told>, marker: &Path) -> Vec<PathBuf> {
+    indexer.asker().poll(vec![marker.to_path_buf()]);
+    let mut landed = Vec::new();
+    loop {
+        if let Told::Background { path, .. } =
+            wait_for(rx, &|t| matches!(t, Told::Background { .. }))
+        {
+            if path == marker {
+                return landed;
+            }
+            landed.push(path);
+        }
+    }
+}
+
+/// A root with a folder of one frame, and a marker root beside it.
+fn root_and_marker(dir: &Path, on_share: bool) -> (PathBuf, PathBuf, PathBuf, Option<Share>) {
+    let (root, nas) = if on_share {
+        let nas = share(dir, 1);
+        (nas.root.clone(), Some(nas))
+    } else {
+        let root = dir.join("a");
+        std::fs::create_dir_all(day_of(&root, 0)).unwrap();
+        write_frame(&day_of(&root, 0).join("x.tif"), &R5, 1);
+        (root, None)
+    };
+    let marker = dir.join("marker");
+    std::fs::create_dir_all(&marker).unwrap();
+    write_frame(&marker.join("m.tif"), &R6, 2);
+    (day_of(&root, 0), root, marker, nas)
+}
+
+/// A folder added again while a walk of its root is under way: on a
+/// local root that walk covers it, its watch up for what it passed; on a
+/// share, which has no watch, the walk may have passed it before what was
+/// copied in, so it is walked again.
+#[test]
+fn a_folder_added_again_mid_walk_is_walked_again_on_a_share_alone() {
+    for on_share in [false, true] {
+        let dir = scratch(&format!("again-mid-walk-{on_share}"));
+        let (day, root, marker, nas) = root_and_marker(&dir, on_share);
+        let (guard, begun, go) = held_at_first_file();
+        let (indexer, rx) = indexer_in(&dir, guard);
+        indexer.asker().poll(vec![root.clone()]);
+        begun.recv().unwrap();
+        indexer.asker().rescan(vec![day.clone()]);
+        drop(go);
+        let landed = landed_before(&indexer, &rx, &marker);
+        let want = if on_share {
+            vec![root.clone(), day.clone()]
+        } else {
+            vec![root.clone()]
+        };
+        assert_eq!(landed, want, "on a share: {on_share}");
+        indexer.stop(Duration::from_secs(20));
+        drop(nas);
+        crate::testing::remove_dir_retry(&dir);
+    }
+}
+
+/// A folder added again while its root's walk is stopped for a save and
+/// kept: that walk goes on past it, so it is no walk waiting for the
+/// folder, which is walked.
+#[test]
+fn a_folder_added_again_behind_a_walk_kept_partway_is_walked() {
+    let dir = scratch("again-behind-kept");
+    let (day, root, marker, _) = root_and_marker(&dir, false);
+    // A folder after it, so the walk stops between the two.
+    std::fs::create_dir_all(day_of(&root, 1)).unwrap();
+    write_frame(&day_of(&root, 1).join("y.tif"), &R6, 3);
+    let (guard, begun, go) = held_at_first_file();
+    let (indexer, rx) = indexer_in(&dir, guard);
+    indexer.asker().poll(vec![root.clone()]);
+    begun.recv().unwrap();
+    // A save: the walk stops for it at its next check, and is kept.
+    indexer.file(day.join("x.tif"));
+    indexer.asker().rescan(vec![day.clone()]);
+    drop(go);
+    let landed = landed_before(&indexer, &rx, &marker);
+    assert!(landed.contains(&day), "{landed:?}");
+    indexer.stop(Duration::from_secs(20));
+    crate::testing::remove_dir_retry(&dir);
+}
+
 /// A share whose mount point goes while its walk is put by (macOS takes
 /// `/Volumes/NAS` away with the share): the walk is not taken up without
 /// a look, the look finds no root, and nothing under it is marked

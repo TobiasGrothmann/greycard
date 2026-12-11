@@ -336,11 +336,9 @@ Requests nobody has agreed to yet. A line here is not a promise.
 
 ### Library, sidecars, culling, and search
 
-- [ ] A folder's walk asked for from the window (adding a folder
-      already in the library could walk it), a count on a root's row
-      while it is walked, and a share looked at afresh once it is
-      back, so a read that never returned stops holding its passes
-      (issue 552, §859)
+- [ ] A count on a root's row while it is walked, which needs words;
+      and a share looked at afresh once it is back, so a read that
+      never returned stops holding its passes (issue 552, §859)
 - [ ] A filter term for a version's name, `version:` for contains and
       `version=` for the exact name, in the bar, a smart collection,
       and `greycard library list` (issue 549)

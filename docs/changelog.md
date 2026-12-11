@@ -14,6 +14,10 @@ design note behind it.
 - The grid, Cull, and Develop each remember which of their sidebars are put away
   ([§858](https://github.com/jessolmstead/greycard/blob/master/docs/notes/858-strips-and-a-top-bar-around-the-workspace.md)).
 
+### Library
+
+- Adding a folder that is already in the library scans that folder again at once, a rescan without a new control (issue 552).
+
 ### Export
 
 - Exported JPEG, TIFF, and PNG files now say 300 pixels per inch, where viewers showed their own 72 or 96 (issue 555).

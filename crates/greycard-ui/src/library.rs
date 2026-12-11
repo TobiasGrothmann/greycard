@@ -126,7 +126,14 @@ enum Ask {
     /// that brought it back lands before this is read, the indexer's
     /// thread waiting on it, so a check of what is waiting alone would
     /// walk a large share twice running.
-    Back(Vec<(PathBuf, Instant)>),
+    ///
+    /// `asked`: folders the user added again under a root (a forced walk
+    /// of the subtree), each with when; skipped the same way, but a walk
+    /// landed since covers it on a local root too: its watch was up.
+    Back {
+        roots: Vec<(PathBuf, Instant)>,
+        asked: bool,
+    },
     /// The network mounts below the local roots, all of them as the
     /// last watcher's build found them: a local root's walk leaves them
     /// out, since each is passed over as its own root, so a share there
@@ -393,7 +400,29 @@ impl Asker {
 
     /// Roots back, each with when it was found back: see [`Ask::Back`].
     pub(crate) fn back(&self, roots: Vec<(PathBuf, Instant)>) {
-        send(&self.0, &self.1, Ask::Back(roots));
+        send(
+            &self.0,
+            &self.1,
+            Ask::Back {
+                roots,
+                asked: false,
+            },
+        );
+    }
+
+    /// A walk of each of `dirs`, folders under a root the user added
+    /// again: the launch pass's walk of that subtree alone, unless one
+    /// covering it is waiting or has landed since ([`Ask::Back`]).
+    pub(crate) fn rescan(&self, dirs: Vec<PathBuf>) {
+        let now = Instant::now();
+        send(
+            &self.0,
+            &self.1,
+            Ask::Back {
+                roots: dirs.into_iter().map(|d| (d, now)).collect(),
+                asked: true,
+            },
+        );
     }
 }
 
@@ -1330,6 +1359,10 @@ struct Retries {
     /// local or not, for a root back not to be walked again behind it
     /// ([`Ask::Back`]).
     walked: HashMap<PathBuf, (Instant, Instant)>,
+    /// Folders under a root the user added again, whose walk is asked
+    /// for: recorded in `walked` too when it lands, so a second add while
+    /// it runs is not a second walk.
+    asked: HashSet<PathBuf>,
     /// By root: whether it was on a local disk when it last answered. A
     /// disk unmounted leaves its path to the volume below it, or to none
     /// the mount list can name, so what it is on is not asked then.
@@ -1345,6 +1378,7 @@ impl Retries {
         self.away.retain(|r| !r.starts_with(root));
         self.local.retain(|r, _| !r.starts_with(root));
         self.walked.retain(|r, _| !r.starts_with(root));
+        self.asked.retain(|r| !r.starts_with(root));
     }
 
     /// `root` answers: what it is on, from the mount list as it is now.
@@ -1965,33 +1999,40 @@ fn serve(
                         }
                     }
                 }
-                Ask::Back(back) => {
+                Ask::Back { roots: back, asked } => {
                     for (root, since) in back {
                         if removed.iter().any(|r| root.starts_with(r)) {
                             continue;
                         }
                         let covers = |dir: &Path| root.starts_with(dir);
+                        // For a folder added again, only a walk that will
+                        // begin from its top: one kept partway (stopped for
+                        // a save, put by) or set aside goes on past it.
+                        let from_top = |dir: &Path| !asked || !walks.contains_key(dir);
                         let waiting = background.iter().any(|b| match b {
                             Background::Root(r)
                             | Background::Poll(r)
-                            | Background::Change(Change::Tree(r)) => covers(r),
+                            | Background::Change(Change::Tree(r)) => covers(r) && from_top(r),
                             Background::Change(Change::Folder(_)) => false,
-                        }) || parked
-                            .iter()
-                            .any(|p| p.tree.is_some() && covers(p.job.path()))
-                            || hung
+                        }) || parked.iter().any(|p| {
+                            p.tree.is_some() && covers(p.job.path()) && from_top(p.job.path())
+                        }) || (!asked
+                            && hung
                                 .jobs
                                 .iter()
-                                .any(|a| a.tree.as_deref().is_some_and(covers));
-                        // A watched root's walk covers it only when begun
-                        // after it was found back: one begun before may
-                        // have passed a folder written in meanwhile (an
-                        // import), and its watch was not up to see it
-                        // (issue 398). A share's next tick covers that.
-                        let local = retries.local(&root);
+                                .any(|a| a.tree.as_deref().is_some_and(covers)));
+                        // A walk landed covers it only when begun after it
+                        // was asked for, where nothing else would see what
+                        // changed before: a watched root back (its watch
+                        // was not up, issue 398), and a folder added again
+                        // on a share (no watch at all). A watched root's
+                        // folder added again, and a share back, take any
+                        // walk landed since: the watch, or the next tick,
+                        // has the rest.
+                        let by_start = asked != retries.local(&root);
                         let walked = retries.walked.iter().any(|(r, (begun, landed))| {
                             covers(r)
-                                && if local {
+                                && if by_start {
                                     *begun >= since
                                 } else {
                                     *landed >= since
@@ -1999,8 +2040,9 @@ fn serve(
                         });
                         if waiting || walked {
                             tracing::info!(
-                                "index: {} back; not walked again, a walk of it {}",
+                                "index: {} {}; not walked again, a walk of it {}",
                                 root.display(),
+                                if asked { "added again" } else { "back" },
                                 if walked {
                                     "read it whole since"
                                 } else {
@@ -2008,6 +2050,13 @@ fn serve(
                                 }
                             );
                         } else {
+                            if asked {
+                                tracing::info!(
+                                    "index: {} added again under its root; walked",
+                                    root.display()
+                                );
+                                retries.asked.insert(root.clone());
+                            }
                             queue(&mut background, Background::Change(Change::Tree(root)));
                         }
                     }
@@ -2207,7 +2256,7 @@ fn serve(
                 match &job {
                     Background::Root(_) => "launch or added",
                     Background::Poll(_) => "timer or retry",
-                    Background::Change(_) => "a change seen",
+                    Background::Change(_) => "a change seen, or a folder added again",
                 }
             );
         }
@@ -2598,12 +2647,18 @@ fn pass_back(back: Handed, passed: Passed, put: &mut Put<'_>, told: &dyn Fn(Told
     let local = put.retries.local(&key);
     let failed = dropped || passed.0.as_ref().is_ok_and(|r| !r.may_pass.is_empty());
     let whole = finished && !failed;
+    // A folder added again: its walk done, whole or not, is no longer
+    // waited for (kept only while it stops partway, to be taken up).
+    let asked = (finished || passed.0.is_err())
+        && tree.as_ref().is_some_and(|d| put.retries.asked.remove(d));
     if whole {
         put.retries.answered(&key);
-        if own {
+        if let Some(dir) = tree.as_ref().filter(|_| own || asked) {
+            // One entry a tree, those under it covered by it.
+            put.retries.walked.retain(|r, _| !r.starts_with(dir));
             put.retries
                 .walked
-                .insert(key.clone(), (started, Instant::now()));
+                .insert(dir.clone(), (started, Instant::now()));
         }
     }
     // Back once a walk of the root itself has run to its end on a disk
