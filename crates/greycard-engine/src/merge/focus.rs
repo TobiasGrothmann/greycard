@@ -114,6 +114,9 @@ pub struct Options {
     /// first merge heard a placed frame at its clip; with none heard,
     /// a stack too short for the prior is read once.
     pub spill: Option<bool>,
+    /// Whether the report keeps the blend's weights (the core's
+    /// `stack::Options::keep_weights`): a diagnostic, off by default.
+    pub keep_weights: bool,
 }
 
 impl Default for Options {
@@ -132,6 +135,7 @@ impl Default for Options {
             placed: None,
             reconstruct: true,
             spill: Some(true),
+            keep_weights: false,
         }
     }
 }
@@ -519,6 +523,7 @@ pub fn frames(
         selectivity: options.selectivity,
         max_residual: options.max_residual,
         spill: options.spill.is_some(),
+        keep_weights: options.keep_weights,
         ..Default::default()
     };
     let clipped = options.spill.unwrap_or(false);
