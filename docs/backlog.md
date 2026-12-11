@@ -333,6 +333,9 @@ Requests nobody has agreed to yet. A line here is not a promise.
 
 ### Library, sidecars, culling, and search
 
+- [ ] A filter term for a version's name, `version:` for contains and
+      `version=` for the exact name, in the bar, a smart collection,
+      and `greycard library list` (issue 549)
 - [ ] Frames renamed on disk from the Library, their sidecars with them
       (pixls, 2026-12-08)
 - [ ] Filter chips for edited and unedited frames, and for frames with
@@ -482,6 +485,9 @@ Requests nobody has agreed to yet. A line here is not a promise.
 
 ### Export and interop with other apps
 
+- [ ] `export --all --version-name` skipping the frames without that
+      version, named on stderr and told by the exit code, where it
+      stops at the first today (issue 548)
 - [ ] An export into the frame's own folder named without
       `.greycard` where nothing there would be mistaken for it or
       written over, or by a setting (issues 343 and 468). Such a
