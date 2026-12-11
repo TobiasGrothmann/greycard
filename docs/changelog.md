@@ -118,6 +118,8 @@ design note behind it.
   earliest pictures were moved is no longer refused ([issue 497](https://github.com/jessolmstead/greycard/issues/497)).
 - A Sony A7 V or a7R VI raw names its own lens: every full-frame lens read as a Sigma 24-70mm
   ([issue 455](https://github.com/jessolmstead/greycard/issues/455), [dnglab pull request 1021](https://github.com/dnglab/dnglab/pull/1021)).
+- An import to a network share starts sooner, and Stop ends its look over the destination at once
+  (issue 538).
 
 ### Merge
 
