@@ -496,9 +496,8 @@ Requests nobody has agreed to yet. A line here is not a promise.
 - [ ] `export --all --version-name` skipping the frames without that
       version, named on stderr and told by the exit code, where it
       stops at the first today (issue 548)
-- [ ] A resolution written into exports (JPEG, TIFF, and PNG): none
-      is today, so a viewer shows its own 72 or 96; a fixed 300, or a
-      field in the export menu (issue 555)
+- [ ] A resolution field in the export menu, for those who want
+      another figure than the 300 every export says (issue 555)
 - [ ] An export into the frame's own folder named without
       `.greycard` where nothing there would be mistaken for it or
       written over, or by a setting (issues 343 and 468). Such a

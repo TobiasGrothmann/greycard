@@ -14,6 +14,10 @@ design note behind it.
 - The grid, Cull, and Develop each remember which of their sidebars are put away
   ([§858](https://github.com/jessolmstead/greycard/blob/master/docs/notes/858-strips-and-a-top-bar-around-the-workspace.md)).
 
+### Export
+
+- Exported JPEG, TIFF, and PNG files now say 300 pixels per inch, where viewers showed their own 72 or 96 (issue 555).
+
 ## 0.14.1
 
 ### Develop
