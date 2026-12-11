@@ -2152,16 +2152,16 @@ fn the_panels_arrows_go_quiet_under_the_switch() {
     use slint::platform::{Key, WindowEvent};
     crate::testing::drawing_backend();
     let (app, _state, _worker) = develop_window();
-    // Whether the right panel's arrow is drawn: any pixel of its box
-    // unlike the canvas just left of it.
+    // Whether the left panel's arrow is drawn (the right sidebar has
+    // none): any pixel of its box unlike the canvas just right of it.
     let drawn = |app: &App, hover: bool| {
         settle(app);
         let arrow = i_slint_backend_testing::ElementHandle::find_by_accessible_label(
             app,
-            &crate::i18n::text("Right panel"),
+            &crate::i18n::text("Left panel"),
         )
         .next()
-        .expect("the right panel's arrow");
+        .expect("the left panel's arrow");
         let (at, size) = (arrow.absolute_position(), arrow.size());
         if hover {
             app.window().dispatch_event(WindowEvent::PointerMoved {
@@ -2176,7 +2176,7 @@ fn the_panels_arrows_go_quiet_under_the_switch() {
         let px = |v: f32| (v * scale).round() as usize;
         let width = shot.width() as usize;
         let pixel = |x: usize, y: usize| shot.as_slice()[y * width + x];
-        let ground = pixel(px(at.x) - 4, px(at.y + size.height / 2.0));
+        let ground = pixel(px(at.x + size.width) + 4, px(at.y + size.height / 2.0));
         (px(at.y)..px(at.y + size.height))
             .any(|y| (px(at.x)..px(at.x + size.width)).any(|x| pixel(x, y) != ground))
     };
@@ -2190,8 +2190,8 @@ fn the_panels_arrows_go_quiet_under_the_switch() {
     assert!(!drawn(&app, false), "on: a showing panel's arrow quiet");
     assert!(drawn(&app, true), "and found under the pointer");
     flip(&app, false);
-    press(&app, Key::F8);
-    assert!(app.get_right_hidden());
+    press(&app, Key::F7);
+    assert!(app.get_left_hidden());
     assert!(drawn(&app, false), "off: the arrow stays");
     flip(&app, true);
     assert!(!drawn(&app, false), "on: quiet at once");
@@ -2200,14 +2200,14 @@ fn the_panels_arrows_go_quiet_under_the_switch() {
     press(&app, Key::Tab);
     assert!(!drawn(&app, false), "all away");
     press(&app, Key::Tab);
-    assert!(app.get_right_hidden(), "F8's panel stays away");
+    assert!(app.get_left_hidden(), "F7's panel stays away");
     assert!(!drawn(&app, false), "still away by hand");
     // Shown again, still quiet.
-    press(&app, Key::F8);
-    assert!(!app.get_right_hidden());
+    press(&app, Key::F7);
+    assert!(!app.get_left_hidden());
     assert!(!drawn(&app, false), "shown again, still quiet");
     // Off with the panel away: back at once.
-    press(&app, Key::F8);
+    press(&app, Key::F7);
     flip(&app, false);
     assert!(drawn(&app, false), "off again: the arrow back");
 }

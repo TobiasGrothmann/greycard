@@ -103,40 +103,6 @@ msgstr "全部下载"
 msgid "Queued for export, shown as it will export. Edit it from its folder."
 msgstr "已排入导出队列，按导出的样子显示。请到它所在的文件夹中编辑。"
 
-#. The Loupe's mode button at the top of the develop panel
-#: crates/greycard-slint/ui/app.slint
-msgid "Cull"
-msgstr "选片"
-
-#: crates/greycard-slint/ui/app.slint
-msgid "Cull mode"
-msgstr "选片模式"
-
-#. Develop, Crop, Masks, and Retouch
-#: crates/greycard-slint/ui/app.slint
-msgid "Panel tabs"
-msgstr "面板标签页"
-
-#. The Loupe's mode buttons at the top of the develop panel
-#: crates/greycard-slint/ui/app.slint
-msgid "Crop"
-msgstr "裁剪"
-
-#. The Loupe's mode buttons at the top of the develop panel
-#: crates/greycard-slint/ui/app.slint
-msgid "Develop"
-msgstr "修改照片"
-
-#. The Loupe's mode buttons at the top of the develop panel
-#: crates/greycard-slint/ui/app.slint
-msgid "Masks"
-msgstr "蒙版"
-
-#. The Loupe's mode buttons at the top of the develop panel
-#: crates/greycard-slint/ui/app.slint
-msgid "Retouch"
-msgstr "修饰"
-
 #. View menu
 #: crates/greycard-slint/ui/app.slint
 msgid "Full screen"
@@ -157,21 +123,6 @@ msgstr "导出..."
 msgid "Stop export"
 msgstr "停止导出"
 
-#. View menu
-#: crates/greycard-slint/ui/app.slint
-msgid "Right panel"
-msgstr "右侧面板"
-
-#. View menu
-#: crates/greycard-slint/ui/app.slint
-msgid "Hide panel"
-msgstr "隐藏面板"
-
-#. View menu
-#: crates/greycard-slint/ui/app.slint
-msgid "Show panel"
-msgstr "显示面板"
-
 #. View menu: the filmstrip
 #: crates/greycard-slint/ui/app.slint
 msgid "Filmstrip"
@@ -191,24 +142,6 @@ msgstr "显示胶片栏"
 #: crates/greycard-slint/ui/app.slint
 msgid "{} to"
 msgstr "{}到"
-
-#. The view button at the top left: the grid
-#: crates/greycard-slint/ui/app.slint
-msgid "Library"
-msgstr "图库"
-
-#: crates/greycard-slint/ui/app.slint
-msgid "Library view"
-msgstr "图库视图"
-
-#. The view button at the top left: one frame
-#: crates/greycard-slint/ui/app.slint
-msgid "Loupe"
-msgstr "放大视图"
-
-#: crates/greycard-slint/ui/app.slint
-msgid "Loupe view"
-msgstr "放大视图"
 
 #. File menu
 #: crates/greycard-slint/ui/app.slint
@@ -243,44 +176,17 @@ msgstr "从存储卡或文件夹..."
 msgid "A Lightroom catalog..."
 msgstr "Lightroom 目录..."
 
-#. Help menu: a newer version is out; {} is its number
-#: crates/greycard-slint/ui/app.slint
-msgid "{} is available"
-msgstr "{} 已发布"
-
-#. Help menu: under the version note
-#: crates/greycard-slint/ui/app.slint
-msgid "Not now: do not offer {} again"
-msgstr "暂不：不再提示 {}"
-
-#: crates/greycard-slint/ui/app.slint
-msgid "Settings..."
-msgstr "设置..."
-
-#: crates/greycard-slint/ui/app.slint
-msgid "Help"
-msgstr "帮助"
-
-#: crates/greycard-slint/ui/app.slint
-msgid "Help menu"
-msgstr "帮助菜单"
-
-#. Help menu: the keys sheet, with the key that opens it
-#: crates/greycard-slint/ui/app.slint
-msgid "Keys (?)"
-msgstr "快捷键 (?)"
-
-#: crates/greycard-slint/ui/app.slint
-msgid "User guide"
-msgstr "用户指南"
-
-#: crates/greycard-slint/ui/app.slint
-msgid "Report a problem..."
-msgstr "报告问题..."
-
 #: crates/greycard-slint/ui/app.slint
 msgid "Left panel"
 msgstr "左侧面板"
+
+#: crates/greycard-slint/ui/app.slint
+msgid "Hide panel"
+msgstr "隐藏面板"
+
+#: crates/greycard-slint/ui/app.slint
+msgid "Show panel"
+msgstr "显示面板"
 
 #. Escape and the panel's Stop export are the same stop.
 #: crates/greycard-slint/ui/app.slint
@@ -294,6 +200,16 @@ msgstr "关闭"
 #: crates/greycard-slint/ui/app.slint
 msgid "Cancel"
 msgstr "取消"
+
+#. Left module strip landmark for screen readers
+#: crates/greycard-slint/ui/app.slint
+msgid "Modules"
+msgstr ""
+
+#. Right tool strip landmark for screen readers
+#: crates/greycard-slint/ui/app.slint
+msgid "Tools"
+msgstr ""
 
 #: crates/greycard-slint/ui/app.slint
 msgid "Search apps"
@@ -703,6 +619,11 @@ msgstr "裁剪"
 
 #. Crop section: the button that leaves the crop
 #: crates/greycard-slint/ui/panel/crop.slint
+msgid "Crop"
+msgstr "裁剪"
+
+#. Crop section: the button that leaves the crop
+#: crates/greycard-slint/ui/panel/crop.slint
 msgid "Done"
 msgstr "完成"
 
@@ -994,6 +915,10 @@ msgstr "删除所选..."
 #: crates/greycard-slint/ui/panel/cull.slint
 msgid "Delete rejects folder..."
 msgstr "删除排除文件夹..."
+
+#: crates/greycard-slint/ui/panel/cull.slint
+msgid "Develop"
+msgstr "修改照片"
 
 #: crates/greycard-slint/ui/panel/curve.slint
 msgid "CURVES"
@@ -2853,6 +2778,11 @@ msgstr "界面"
 
 #. Settings: the category names on the sheet's left
 #: crates/greycard-slint/ui/panel/settings-sheet.slint
+msgid "Library"
+msgstr "图库"
+
+#. Settings: the category names on the sheet's left
+#: crates/greycard-slint/ui/panel/settings-sheet.slint
 msgid "Models"
 msgstr "模型"
 
@@ -2943,6 +2873,11 @@ msgstr "在 200% 及以上显示实际像素"
 msgid "One section open at a time"
 msgstr "一次只展开一个部分"
 
+#. show only under the pointer
+#: crates/greycard-slint/ui/panel/settings-sheet.slint
+msgid "Hide panel arrows until hovered"
+msgstr ""
+
 #. their first order, after dragging them
 #: crates/greycard-slint/ui/panel/settings-sheet.slint
 msgid "Reset section order"
@@ -2973,6 +2908,10 @@ msgstr "上次的文件夹"
 #: crates/greycard-slint/ui/panel/settings-sheet.slint
 msgid "Start view"
 msgstr "启动视图"
+
+#: crates/greycard-slint/ui/panel/settings-sheet.slint
+msgid "Loupe"
+msgstr "放大视图"
 
 #: crates/greycard-slint/ui/panel/settings-sheet.slint
 msgid "GRID"
@@ -3160,6 +3099,10 @@ msgid "An uncropped frame's crop opens at the frame's own shape."
 msgstr "未裁剪照片的裁剪框按照片自身的形状打开。"
 
 #: crates/greycard-slint/ui/panel/settings-sheet.slint
+msgid "Retouch"
+msgstr "修饰"
+
+#: crates/greycard-slint/ui/panel/settings-sheet.slint
 msgid "Restores removed built-in presets."
 msgstr "恢复已移除的内置预设。"
 
@@ -3326,6 +3269,43 @@ msgstr "相机自身的时间会保留：“清除偏移”可以恢复到它。
 #: crates/greycard-slint/ui/panel/time-shift-sheet.slint
 msgid "Clear shift"
 msgstr "清除偏移"
+
+#. Top bar landmark for screen readers
+#: crates/greycard-slint/ui/panel/top-bar.slint
+#, fuzzy
+msgid "Top bar"
+msgstr "右上"
+
+#. Top bar update popup: a newer version is available; {} is its version
+#: crates/greycard-slint/ui/panel/top-bar.slint
+msgid "{} is available"
+msgstr "{} 已发布"
+
+#: crates/greycard-slint/ui/panel/top-bar.slint
+msgid "Help"
+msgstr "帮助"
+
+#: crates/greycard-slint/ui/panel/top-bar.slint
+msgid "Help menu"
+msgstr "帮助菜单"
+
+#. Top bar update popup: dismisses the version notice
+#: crates/greycard-slint/ui/panel/top-bar.slint
+msgid "Not now: do not offer {} again"
+msgstr "暂不：不再提示 {}"
+
+#. Help menu: opens the keyboard shortcuts sheet
+#: crates/greycard-slint/ui/panel/top-bar.slint
+msgid "Keys (?)"
+msgstr "快捷键 (?)"
+
+#: crates/greycard-slint/ui/panel/top-bar.slint
+msgid "User guide"
+msgstr "用户指南"
+
+#: crates/greycard-slint/ui/panel/top-bar.slint
+msgid "Report a problem..."
+msgstr "报告问题..."
 
 #. The word over the stand-in picture while the frame develops
 #: crates/greycard-slint/ui/panel/viewport.slint
@@ -3563,6 +3543,12 @@ msgstr "颗粒"
 #: crates/greycard-ui/src/carry.rs
 msgid "Camera profile"
 msgstr "相机配置文件"
+
+#. Tool strip: Local adjustment masks
+#: crates/greycard-ui/src/carry.rs crates/greycard-ui/src/panel/models.rs
+#: crates/greycard-ui/src/sidebars.rs
+msgid "Masks"
+msgstr "蒙版"
 
 #. Sync sheet: the color mixer's parts
 #: crates/greycard-ui/src/carry.rs
@@ -4014,12 +4000,26 @@ msgid "Library (the grid), and back to the Loupe as it was left"
 msgstr "图库（网格），再按一次返回离开时的放大视图"
 
 #: crates/greycard-ui/src/keys.rs
-msgid "The Loupe (one frame), in the mode it was left in: Cull or Develop"
-msgstr "放大视图（单张照片），保持离开时的模式：选片或修改照片"
+msgid "In Library, the Loupe on one frame; in Develop, the Edit tool"
+msgstr ""
 
 #: crates/greycard-ui/src/keys.rs
 msgid "Develop: the Loupe with the edit panel"
 msgstr "修改照片：带编辑面板的放大视图"
+
+#: crates/greycard-ui/src/keys.rs
+msgid "Library, as it was left: the grid or Cull"
+msgstr ""
+
+#: crates/greycard-ui/src/keys.rs
+#, fuzzy
+msgid "Develop, on the open frame"
+msgstr "为照片新建版本"
+
+#: crates/greycard-ui/src/keys.rs
+#, fuzzy
+msgid "Info: the frame's metadata, and back"
+msgstr "显示照片原来的样子，再按一次返回"
 
 #: crates/greycard-ui/src/keys.rs
 msgid "The lightbox, and back"
@@ -4028,10 +4028,6 @@ msgstr "灯箱，再按一次返回"
 #: crates/greycard-ui/src/keys.rs
 msgid "In the lightbox, the rating, flag, and label on the tiles, or not"
 msgstr "在灯箱中，显示或隐藏图块上的星级、旗标和色标"
-
-#: crates/greycard-ui/src/keys.rs
-msgid "Cull; in the Loupe, Cull or Develop in turn"
-msgstr "选片；在放大视图中，在选片和修改照片之间切换"
 
 #: crates/greycard-ui/src/keys.rs
 msgid "In Cull, compare two or four frames"
@@ -4049,9 +4045,10 @@ msgstr ""
 "在网格中放大或缩小图块；在灯箱中每行减少或增加照片；在放大视图中放大或缩小"
 
 #: crates/greycard-ui/src/keys.rs
+#, fuzzy
 msgid ""
 "Hide the panels and the filmstrip, and bring them back (in the grid, the "
-"left pane)"
+"sidebars; in the lightbox, the left pane)"
 msgstr "隐藏面板和胶片栏，再按一次恢复（在网格中为左侧窗格）"
 
 #: crates/greycard-ui/src/keys.rs
@@ -4167,6 +4164,10 @@ msgstr "将所选照片同步到打开的照片"
 #: crates/greycard-ui/src/keys.rs
 msgid "Crop, and Done"
 msgstr "裁剪，以及完成"
+
+#: crates/greycard-ui/src/keys.rs
+msgid "Retouch: heal, clone, and fill, and back"
+msgstr ""
 
 #: crates/greycard-ui/src/keys.rs
 msgid "White balance from a neutral patch: the pipette"
@@ -8107,6 +8108,77 @@ msgid "{now} (shifted {})"
 msgstr "{now}（偏移 {}）"
 
 #: crates/greycard-ui/src/panel/time_shift.rs
+msgctxt "short month"
+msgid "Jan"
+msgstr ""
+
+#: crates/greycard-ui/src/panel/time_shift.rs
+msgctxt "short month"
+msgid "Feb"
+msgstr ""
+
+#: crates/greycard-ui/src/panel/time_shift.rs
+#, fuzzy
+msgctxt "short month"
+msgid "Mar"
+msgstr "制造商"
+
+#: crates/greycard-ui/src/panel/time_shift.rs
+msgctxt "short month"
+msgid "Apr"
+msgstr ""
+
+#: crates/greycard-ui/src/panel/time_shift.rs
+#, fuzzy
+msgctxt "short month"
+msgid "May"
+msgstr "日期"
+
+#: crates/greycard-ui/src/panel/time_shift.rs
+msgctxt "short month"
+msgid "Jun"
+msgstr ""
+
+#: crates/greycard-ui/src/panel/time_shift.rs
+msgctxt "short month"
+msgid "Jul"
+msgstr ""
+
+#: crates/greycard-ui/src/panel/time_shift.rs
+msgctxt "short month"
+msgid "Aug"
+msgstr ""
+
+#: crates/greycard-ui/src/panel/time_shift.rs
+#, fuzzy
+msgctxt "short month"
+msgid "Sep"
+msgstr "设为"
+
+#: crates/greycard-ui/src/panel/time_shift.rs
+#, fuzzy
+msgctxt "short month"
+msgid "Oct"
+msgstr "输出"
+
+#: crates/greycard-ui/src/panel/time_shift.rs
+#, fuzzy
+msgctxt "short month"
+msgid "Nov"
+msgstr "现在"
+
+#: crates/greycard-ui/src/panel/time_shift.rs
+msgctxt "short month"
+msgid "Dec"
+msgstr ""
+
+#. Info's card, first line: when the frame was taken, short; the
+#. order of month, day, and clock may be changed for the language
+#: crates/greycard-ui/src/panel/time_shift.rs
+msgid "{month} {day}, {clock}"
+msgstr ""
+
+#: crates/greycard-ui/src/panel/time_shift.rs
 msgid "{name}: capture time shifted"
 msgstr "{name}：拍摄时间已调整"
 
@@ -8918,6 +8990,22 @@ msgid ""
 "version of it on record; nothing is written over it"
 msgstr "未找到 {} 的附属文件，但图库中记录了它的编辑、导出或版本；不会覆盖它"
 
+#. Tool strip: Develop adjustment sections
+#: crates/greycard-ui/src/sidebars.rs
+#, fuzzy
+msgid "Edit"
+msgstr "已编辑"
+
+#. Tool strip: Info and Metadata sidebar
+#: crates/greycard-ui/src/sidebars.rs
+msgid "Info"
+msgstr ""
+
+#. Tool strip: Cull panel
+#: crates/greycard-ui/src/sidebars.rs
+msgid "Cull"
+msgstr "选片"
+
 #: crates/greycard-ui/src/sidecars.rs
 msgid "its sidecar is from a newer greycard; update to save"
 msgid_plural "their sidecars are from a newer greycard; update to save"
@@ -9226,6 +9314,30 @@ msgstr "正在检查..."
 #: crates/greycard-ui/src/update.rs
 msgid "the release page is open in the browser: {url}"
 msgstr "已在浏览器中打开发布页面：{url}"
+
+#~ msgid "Cull mode"
+#~ msgstr "选片模式"
+
+#~ msgid "Panel tabs"
+#~ msgstr "面板标签页"
+
+#~ msgid "Right panel"
+#~ msgstr "右侧面板"
+
+#~ msgid "Library view"
+#~ msgstr "图库视图"
+
+#~ msgid "Loupe view"
+#~ msgstr "放大视图"
+
+#~ msgid "Settings..."
+#~ msgstr "设置..."
+
+#~ msgid "The Loupe (one frame), in the mode it was left in: Cull or Develop"
+#~ msgstr "放大视图（单张照片），保持离开时的模式：选片或修改照片"
+
+#~ msgid "Cull; in the Loupe, Cull or Develop in turn"
+#~ msgstr "选片；在放大视图中，在选片和修改照片之间切换"
 
 #, fuzzy
 #~ msgid "The edit's picture could not be made"
