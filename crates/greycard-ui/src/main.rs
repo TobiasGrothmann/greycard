@@ -1052,6 +1052,7 @@ impl State {
                 fill_choice: None,
                 target: None,
                 fresh_mask: None,
+                fresh_learned: None,
                 placing: None,
                 brush_row_cuts: false,
                 choosing: None,

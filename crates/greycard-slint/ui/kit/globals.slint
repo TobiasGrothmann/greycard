@@ -20,6 +20,15 @@ export global Tips {
     }
 }
 
+// Which of the mask shapes' models are not in the store: their buttons
+// say a download comes first. Set by the window.
+export global MaskModels {
+    in-out property <bool> subject-missing: false;
+    in-out property <bool> sky-missing: false;
+    in-out property <bool> object-missing: false;
+    in-out property <bool> people-missing: false;
+}
+
 // A key a focused button or switch does not take. The window's keys
 // sit beside the panel, not over it, so a key a control turned away
 // would go nowhere: the control hands it on here, as a slider does,

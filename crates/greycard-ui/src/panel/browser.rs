@@ -2783,6 +2783,7 @@ fn follow_paths(st: &mut State, was: &Path, to: &Path) {
                 fill_choice: _,
                 target: _,
                 fresh_mask: _,
+                fresh_learned: _,
                 placing: _,
                 brush_row_cuts: _,
                 choosing: _,
