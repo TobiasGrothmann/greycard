@@ -773,26 +773,6 @@ msgid "Angle"
 msgstr "Winkel"
 
 #: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn left"
-msgstr "Nach links drehen"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn the frame left"
-msgstr "Bild nach links drehen"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn right"
-msgstr "Nach rechts drehen"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn the frame right"
-msgstr "Bild nach rechts drehen"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Not part of the edit."
-msgstr "Nicht Teil der Bearbeitung."
-
-#: crates/greycard-slint/ui/panel/crop.slint
 msgid "PERSPECTIVE"
 msgstr "PERSPEKTIVE"
 
@@ -882,8 +862,16 @@ msgid "Left"
 msgstr "Links"
 
 #: crates/greycard-slint/ui/panel/cull.slint
+msgid "Turn the frame left"
+msgstr "Bild nach links drehen"
+
+#: crates/greycard-slint/ui/panel/cull.slint
 msgid "Right"
 msgstr "Rechts"
+
+#: crates/greycard-slint/ui/panel/cull.slint
+msgid "Turn the frame right"
+msgstr "Bild nach rechts drehen"
 
 #. Culling section: the row with the filter bar's toggle
 #: crates/greycard-slint/ui/panel/cull.slint
@@ -1767,6 +1755,14 @@ msgstr[1] "Aufnahmezeit von {n} Bildern verschieben..."
 #: crates/greycard-slint/ui/panel/frame-menu.slint
 msgid "Shift capture time..."
 msgstr "Aufnahmezeit verschieben..."
+
+#: crates/greycard-slint/ui/panel/frame-menu.slint
+msgid "Turn left"
+msgstr "Nach links drehen"
+
+#: crates/greycard-slint/ui/panel/frame-menu.slint
+msgid "Turn right"
+msgstr "Nach rechts drehen"
 
 #: crates/greycard-slint/ui/panel/frame-menu.slint
 msgid "All collections..."
@@ -9879,6 +9875,9 @@ msgstr "Wird geprüft..."
 #: crates/greycard-ui/src/update.rs
 msgid "the release page is open in the browser: {url}"
 msgstr "die Release-Seite ist im Browser geöffnet: {url}"
+
+#~ msgid "Not part of the edit."
+#~ msgstr "Nicht Teil der Bearbeitung."
 
 #~ msgid "Cull mode"
 #~ msgstr "Sichtungsmodus"

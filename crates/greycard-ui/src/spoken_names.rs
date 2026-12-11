@@ -62,7 +62,7 @@ const COUNTED: [AccessibleRole; 3] = [
 /// taken out on purpose.
 const LEAST: [(&str, [usize; 3]); 36] = [
     ("Cull", [50, 27, 13]),
-    ("the Crop tab", [54, 1, 1]),
+    ("the Crop tab", [53, 1, 1]),
     ("the Develop tab", [75, 27, 14]),
     ("the Info tab", [35, 0, 0]),
     ("the Lightroom sheet", [77, 27, 14]),

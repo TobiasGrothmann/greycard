@@ -769,26 +769,6 @@ msgid "Angle"
 msgstr "각도"
 
 #: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn left"
-msgstr "왼쪽으로 돌리기"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn the frame left"
-msgstr "사진을 왼쪽으로 돌리기"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn right"
-msgstr "오른쪽으로 돌리기"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn the frame right"
-msgstr "사진을 오른쪽으로 돌리기"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Not part of the edit."
-msgstr "편집에 포함되지 않습니다."
-
-#: crates/greycard-slint/ui/panel/crop.slint
 msgid "PERSPECTIVE"
 msgstr "원근 보정"
 
@@ -878,8 +858,16 @@ msgid "Left"
 msgstr "왼쪽"
 
 #: crates/greycard-slint/ui/panel/cull.slint
+msgid "Turn the frame left"
+msgstr "사진을 왼쪽으로 돌리기"
+
+#: crates/greycard-slint/ui/panel/cull.slint
 msgid "Right"
 msgstr "오른쪽"
+
+#: crates/greycard-slint/ui/panel/cull.slint
+msgid "Turn the frame right"
+msgstr "사진을 오른쪽으로 돌리기"
 
 #. Culling section: the row with the filter bar's toggle
 #: crates/greycard-slint/ui/panel/cull.slint
@@ -1753,6 +1741,14 @@ msgstr[0] "사진 {n}장의 촬영 시간 이동..."
 #: crates/greycard-slint/ui/panel/frame-menu.slint
 msgid "Shift capture time..."
 msgstr "촬영 시간 이동..."
+
+#: crates/greycard-slint/ui/panel/frame-menu.slint
+msgid "Turn left"
+msgstr "왼쪽으로 돌리기"
+
+#: crates/greycard-slint/ui/panel/frame-menu.slint
+msgid "Turn right"
+msgstr "오른쪽으로 돌리기"
 
 #: crates/greycard-slint/ui/panel/frame-menu.slint
 msgid "All collections..."
@@ -9484,6 +9480,9 @@ msgstr "확인 중..."
 #: crates/greycard-ui/src/update.rs
 msgid "the release page is open in the browser: {url}"
 msgstr "브라우저에서 릴리스 페이지를 열었습니다: {url}"
+
+#~ msgid "Not part of the edit."
+#~ msgstr "편집에 포함되지 않습니다."
 
 #~ msgid "Cull mode"
 #~ msgstr "선별 모드"

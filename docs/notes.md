@@ -870,3 +870,4 @@ in its section; the roadmap and the changelog only point at it.
 - [§856. The output sharpen's mask in the viewport](notes/856-the-output-sharpens-mask-in-the-viewport.md) (2026-12-10)
 - [§857. An fp16 denoiser tile checked before it is kept](notes/857-an-fp16-denoiser-tile-checked-before-it-is-kept.md) (2026-12-10)
 - [§858. Strips and a top bar around the workspace](notes/858-strips-and-a-top-bar-around-the-workspace.md) (2026-12-10)
+- [§859. The frame's turn in the frame menu](notes/859-the-frames-turn-in-the-frame-menu.md) (2026-12-11)
