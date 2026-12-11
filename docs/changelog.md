@@ -13,6 +13,23 @@ design note behind it.
   ([§858](https://github.com/jessolmstead/greycard/blob/master/docs/notes/858-strips-and-a-top-bar-around-the-workspace.md)).
 - The grid, Cull, and Develop each remember which of their sidebars are put away
   ([§858](https://github.com/jessolmstead/greycard/blob/master/docs/notes/858-strips-and-a-top-bar-around-the-workspace.md)).
+- **Y** shows the Original beside the edit, side by side or split (**Shift+Y**), at one zoom and pan
+  ([§863](https://github.com/jessolmstead/greycard/blob/master/docs/notes/863-the-original-beside-the-edit.md)).
+- The Noise section picks Off, Profiled, or Learned at the top and shows only that denoiser's controls
+  ([§861](https://github.com/jessolmstead/greycard/blob/master/docs/notes/861-the-noise-sections-mode-row.md)).
+
+### Library
+
+- Switching between a photo and its versions no longer drops the version's cached pictures mid-settle
+  ([§862](https://github.com/jessolmstead/greycard/blob/master/docs/notes/862-a-frames-key-settled-under-one-lock.md)).
+- Adding a folder that is already in the library scans that folder again at once, a rescan without a new control
+  ([§860](https://github.com/jessolmstead/greycard/blob/master/docs/notes/860-a-folder-walked-on-request-and-a-stuck-share-left-behind.md)).
+- A network share that comes back after a read on it hung is scanned afresh, where it waited for a restart
+  ([§860](https://github.com/jessolmstead/greycard/blob/master/docs/notes/860-a-folder-walked-on-request-and-a-stuck-share-left-behind.md)).
+
+### Export
+
+- Exported JPEG, TIFF, and PNG files now say 300 pixels per inch, where viewers showed their own 72 or 96 (issue 555).
 
 ## 0.14.1
 
@@ -22,7 +39,7 @@ design note behind it.
   ([§857](https://github.com/jessolmstead/greycard/blob/master/docs/notes/857-an-fp16-denoiser-tile-checked-before-it-is-kept.md)).
 - **Output sharpen** has a **Show mask**, as Sharpen does: red where it acts, clear where the Threshold leaves the picture alone
   ([§856](https://github.com/jessolmstead/greycard/blob/master/docs/notes/856-the-output-sharpens-mask-in-the-viewport.md)).
-- Focus peaking keeps its paint under Sharpen's **Show mask** wherever the mask's red is too faint to see: it was wiped across the picture.
+- Focus peaking keeps its paint under a **Show mask**, Sharpen's or an adjustment's, wherever the mask's red is too faint to see: it was wiped across the picture.
 - A graphics card out of memory no longer fails the develop with "the worker panicked" or closes greycard: that picture is
   developed on the processor, and shown smaller when the card has no room for it
   (issue 195, [§851](https://github.com/jessolmstead/greycard/blob/master/docs/notes/851-a-card-out-of-memory-steps-down.md)).
@@ -120,6 +137,8 @@ design note behind it.
 
 ### Library
 
+- A network share that was away when greycard started is rescanned once it is back, and the log says when a scan starts, goes on, or is skipped
+  ([§859](https://github.com/jessolmstead/greycard/blob/master/docs/notes/859-a-share-away-at-the-start-walked-when-it-is-back.md)).
 - Frames move between folders and roots with their sidecars: drag them onto a folder in the tree, or choose **Move to folder...**
   ([§853](https://github.com/jessolmstead/greycard/blob/master/docs/notes/853-moving-frames-between-folders.md)).
 - Resting the pointer on a picture in the grid or the filmstrip shows its capture data in a tooltip

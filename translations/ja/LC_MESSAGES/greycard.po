@@ -1390,14 +1390,23 @@ msgstr "ノイズ"
 msgid "Denoise"
 msgstr "ノイズ除去"
 
-#. Noise: the learned denoiser's choice when it is off
+#. Noise: the engine's profiled denoiser
 #: crates/greycard-slint/ui/panel/edit.slint
-msgid "off"
-msgstr "オフ"
+msgid "Profiled"
+msgstr "プロファイル型"
+
+#. Noise: the learned denoiser
+#: crates/greycard-slint/ui/panel/edit.slint
+msgid "Learned"
+msgstr "学習型"
 
 #: crates/greycard-slint/ui/panel/edit.slint
 msgid "Try again"
 msgstr "再試行"
+
+#: crates/greycard-slint/ui/panel/edit.slint
+msgid "Tier"
+msgstr "レベル"
 
 #: crates/greycard-slint/ui/panel/edit.slint
 msgid "Luma"
@@ -4240,6 +4249,15 @@ msgstr "切り抜きで、黄金螺旋または三角形を回転"
 msgid "Show the frame as it was, and back"
 msgstr "編集前の写真を表示、および元に戻る"
 
+#: crates/greycard-ui/src/keys.rs
+#, fuzzy
+msgid "Show the Original beside the edit, and back"
+msgstr "編集前の写真を表示、および元に戻る"
+
+#: crates/greycard-ui/src/keys.rs
+msgid "Side by side or split"
+msgstr ""
+
 #. Keys sheet: a heading
 #: crates/greycard-ui/src/keys.rs
 msgid "Sliders"
@@ -5576,6 +5594,11 @@ msgstr "プリセット"
 msgid "import canceled"
 msgstr "読み込みをキャンセルしました"
 
+#: crates/greycard-ui/src/panel/beside.rs
+#: crates/greycard-ui/src/panel/deliver.rs
+msgid "failed: {message}"
+msgstr "失敗：{message}"
+
 #: crates/greycard-ui/src/panel/browser.rs
 msgid "With the camera's JPEG, {}"
 msgstr "カメラのJPEGあり、{}"
@@ -6299,10 +6322,6 @@ msgstr "{name}は元のまま：除去にはGPUが必要です"
 #, fuzzy
 msgid "{name} left as it was: the fill model failed"
 msgstr "{name}は元のまま：塗りつぶしモデルが失敗しました（{why}）"
-
-#: crates/greycard-ui/src/panel/deliver.rs
-msgid "failed: {message}"
-msgstr "失敗：{message}"
 
 #: crates/greycard-ui/src/panel/deliver.rs
 msgid "{name} found on {provider} in {seconds} s"

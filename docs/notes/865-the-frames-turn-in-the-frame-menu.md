@@ -1,4 +1,4 @@
-# §859. The frame's turn in the frame menu
+# §865. The frame's turn in the frame menu
 
 The Crop tab's ROTATE section had two pairs of quarter turns with the
 same two icons. The pair in the row with the mirrors is the edit's: a

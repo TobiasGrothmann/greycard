@@ -1410,14 +1410,23 @@ msgstr "RUIS"
 msgid "Denoise"
 msgstr "Ruis verwijderen"
 
-#. Noise: the learned denoiser's choice when it is off
+#. Noise: the engine's profiled denoiser
 #: crates/greycard-slint/ui/panel/edit.slint
-msgid "off"
-msgstr "uit"
+msgid "Profiled"
+msgstr "Geprofileerd"
+
+#. Noise: the learned denoiser
+#: crates/greycard-slint/ui/panel/edit.slint
+msgid "Learned"
+msgstr "Aangeleerd"
 
 #: crates/greycard-slint/ui/panel/edit.slint
 msgid "Try again"
 msgstr "Opnieuw proberen"
+
+#: crates/greycard-slint/ui/panel/edit.slint
+msgid "Tier"
+msgstr "Niveau"
 
 #: crates/greycard-slint/ui/panel/edit.slint
 msgid "Luma"
@@ -4314,6 +4323,15 @@ msgstr "In de uitsnede de gulden spiraal of de driehoeken draaien"
 msgid "Show the frame as it was, and back"
 msgstr "De foto tonen zoals hij was, en terug"
 
+#: crates/greycard-ui/src/keys.rs
+#, fuzzy
+msgid "Show the Original beside the edit, and back"
+msgstr "De foto tonen zoals hij was, en terug"
+
+#: crates/greycard-ui/src/keys.rs
+msgid "Side by side or split"
+msgstr ""
+
 #. Keys sheet: a heading
 #: crates/greycard-ui/src/keys.rs
 msgid "Sliders"
@@ -5728,6 +5746,11 @@ msgstr "Voorinstellingen"
 msgid "import canceled"
 msgstr "import geannuleerd"
 
+#: crates/greycard-ui/src/panel/beside.rs
+#: crates/greycard-ui/src/panel/deliver.rs
+msgid "failed: {message}"
+msgstr "mislukt: {message}"
+
 #: crates/greycard-ui/src/panel/browser.rs
 msgid "With the camera's JPEG, {}"
 msgstr "Met de JPEG van de camera, {}"
@@ -6507,10 +6530,6 @@ msgstr "{name} blijft zoals hij was: het verwijderen heeft een GPU nodig"
 #, fuzzy
 msgid "{name} left as it was: the fill model failed"
 msgstr "{name} blijft zoals hij was: het vulmodel is mislukt ({why})"
-
-#: crates/greycard-ui/src/panel/deliver.rs
-msgid "failed: {message}"
-msgstr "mislukt: {message}"
 
 #: crates/greycard-ui/src/panel/deliver.rs
 msgid "{name} found on {provider} in {seconds} s"

@@ -176,6 +176,9 @@ Requests nobody has agreed to yet. A line here is not a promise.
 
 ### Develop tools and film
 
+- [ ] The perspective in a paste, as a check of its own, for a tripod
+      series of one subject: a paste never carries it today, nor the
+      quarter turns and the flip (issue 553)
 - [ ] A preset that carries metadata fields (caption, a manual
       lens's name) beside the develop settings (issue 343)
 - [ ] The mixer's Luminance sliders read from the wide mean too
@@ -333,6 +336,8 @@ Requests nobody has agreed to yet. A line here is not a promise.
 
 ### Library, sidecars, culling, and search
 
+- [ ] A count on a root's row while it is walked, which needs words
+      (issue 552, §860)
 - [ ] A filter term for a version's name, `version:` for contains and
       `version=` for the exact name, in the bar, a smart collection,
       and `greycard library list` (issue 549)
@@ -488,6 +493,8 @@ Requests nobody has agreed to yet. A line here is not a promise.
 - [ ] `export --all --version-name` skipping the frames without that
       version, named on stderr and told by the exit code, where it
       stops at the first today (issue 548)
+- [ ] A resolution field in the export menu, for those who want
+      another figure than the 300 every export says (issue 555)
 - [ ] An export into the frame's own folder named without
       `.greycard` where nothing there would be mistaken for it or
       written over, or by a setting (issues 343 and 468). Such a
