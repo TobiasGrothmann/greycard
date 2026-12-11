@@ -62,6 +62,10 @@ Requests nobody has agreed to yet. A line here is not a promise.
 
 ### Raw development: cameras, lenses, and image quality
 
+- [ ] A mosaic that is neither 2x2 Bayer nor X-Trans (a Fuji S1000FS
+      DNG's 4x2 RGBGBGRG) developed with the bilinear demosaic, the
+      Bayer-only steps skipped: it is read and then refused today
+      (issue 556)
 - [ ] A JPEG's lens found from its own tags and shown with its
       corrections off, so an old camera's uncorrected JPEG is two
       clicks from corrected, not a search (issue 343)
@@ -336,6 +340,11 @@ Requests nobody has agreed to yet. A line here is not a promise.
 
 ### Library, sidecars, culling, and search
 
+- [ ] Keywords, title, and caption read from inside a JPEG or TIFF
+      (its XMP packet, and the older IPTC block), where only a `.xmp`
+      beside the file is read today; and IPTC keywords written on
+      export for the programs that read nothing else (issue 382,
+      2026-12-11)
 - [ ] A count on a root's row while it is walked, which needs words
       (issue 552, §860)
 - [ ] A filter term for a version's name, `version:` for contains and
