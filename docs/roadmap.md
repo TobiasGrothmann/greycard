@@ -880,12 +880,10 @@ What we mean to build, in no order within a theme.
       developed preview the thumbnails keep so it costs no second
       develop; a frame menu entry and a key to pin the current frame,
       the compare's split, replaced by pinning another, cleared by the
-      key again, kept across frame changes and not across runs; the
-      frame's own Original as the reference too, for a before and
-      after side by side. Asked for to match color and exposure
-      across frames (issue 339; pixls, 2026-12-02). A divider dragged
-      across one picture, before on one side and after on the other,
-      is the same view's second layout (issue 339, 2026-12-03). The full version,
+      key again, kept across frame changes and not across runs.
+      Asked for to match color and exposure across frames (issue
+      339; pixls, 2026-12-02). The frame's own Original beside the
+      edit, side by side or split, is there since §863. The full version,
       the reference redeveloped at the viewport's size and following
       a proof, waits for someone to ask
 - [ ] A menu bar: File, Edit, View, Frame and Help through Slint's

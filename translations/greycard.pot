@@ -1449,13 +1449,22 @@ msgstr ""
 msgid "Denoise"
 msgstr ""
 
-#. Noise: the learned denoiser's choice when it is off
+#. Noise: the engine's profiled denoiser
 #: crates/greycard-slint/ui/panel/edit.slint
-msgid "off"
+msgid "Profiled"
+msgstr ""
+
+#. Noise: the learned denoiser
+#: crates/greycard-slint/ui/panel/edit.slint
+msgid "Learned"
 msgstr ""
 
 #: crates/greycard-slint/ui/panel/edit.slint
 msgid "Try again"
+msgstr ""
+
+#: crates/greycard-slint/ui/panel/edit.slint
+msgid "Tier"
 msgstr ""
 
 #: crates/greycard-slint/ui/panel/edit.slint
@@ -4286,6 +4295,14 @@ msgstr ""
 msgid "Show the frame as it was, and back"
 msgstr ""
 
+#: crates/greycard-ui/src/keys.rs
+msgid "Show the Original beside the edit, and back"
+msgstr ""
+
+#: crates/greycard-ui/src/keys.rs
+msgid "Side by side or split"
+msgstr ""
+
 #. Keys sheet: a heading
 #: crates/greycard-ui/src/keys.rs
 msgid "Sliders"
@@ -5608,6 +5625,11 @@ msgstr ""
 msgid "import canceled"
 msgstr ""
 
+#: crates/greycard-ui/src/panel/beside.rs
+#: crates/greycard-ui/src/panel/deliver.rs
+msgid "failed: {message}"
+msgstr ""
+
 #: crates/greycard-ui/src/panel/browser.rs
 msgid "With the camera's JPEG, {}"
 msgstr ""
@@ -6353,10 +6375,6 @@ msgstr ""
 #. Why is the log's.
 #: crates/greycard-ui/src/panel/deliver.rs
 msgid "{name} left as it was: the fill model failed"
-msgstr ""
-
-#: crates/greycard-ui/src/panel/deliver.rs
-msgid "failed: {message}"
 msgstr ""
 
 #: crates/greycard-ui/src/panel/deliver.rs

@@ -1474,14 +1474,23 @@ msgstr "RUÍDO"
 msgid "Denoise"
 msgstr "Reduzir ruído"
 
-#. Noise: the learned denoiser's choice when it is off
+#. Noise: the engine's profiled denoiser
 #: crates/greycard-slint/ui/panel/edit.slint
-msgid "off"
-msgstr "desligado"
+msgid "Profiled"
+msgstr "Por perfil"
+
+#. Noise: the learned denoiser
+#: crates/greycard-slint/ui/panel/edit.slint
+msgid "Learned"
+msgstr "Aprendida"
 
 #: crates/greycard-slint/ui/panel/edit.slint
 msgid "Try again"
 msgstr "Tentar de novo"
+
+#: crates/greycard-slint/ui/panel/edit.slint
+msgid "Tier"
+msgstr "Nível"
 
 #: crates/greycard-slint/ui/panel/edit.slint
 msgid "Luma"
@@ -4385,6 +4394,15 @@ msgstr "No corte, girar a espiral áurea ou os triângulos"
 msgid "Show the frame as it was, and back"
 msgstr "Mostrar a foto como era, e de volta"
 
+#: crates/greycard-ui/src/keys.rs
+#, fuzzy
+msgid "Show the Original beside the edit, and back"
+msgstr "Mostrar a foto como era, e de volta"
+
+#: crates/greycard-ui/src/keys.rs
+msgid "Side by side or split"
+msgstr ""
+
 #. Keys sheet: a heading
 #: crates/greycard-ui/src/keys.rs
 msgid "Sliders"
@@ -5801,6 +5819,11 @@ msgstr "Predefinições"
 msgid "import canceled"
 msgstr "importação cancelada"
 
+#: crates/greycard-ui/src/panel/beside.rs
+#: crates/greycard-ui/src/panel/deliver.rs
+msgid "failed: {message}"
+msgstr "falhou: {message}"
+
 #: crates/greycard-ui/src/panel/browser.rs
 msgid "With the camera's JPEG, {}"
 msgstr "Com o JPEG da câmera, {}"
@@ -6593,10 +6616,6 @@ msgstr "{name} ficou como estava: a remoção precisa de uma GPU"
 #, fuzzy
 msgid "{name} left as it was: the fill model failed"
 msgstr "{name} ficou como estava: o modelo de preenchimento falhou ({why})"
-
-#: crates/greycard-ui/src/panel/deliver.rs
-msgid "failed: {message}"
-msgstr "falhou: {message}"
 
 #: crates/greycard-ui/src/panel/deliver.rs
 msgid "{name} found on {provider} in {seconds} s"

@@ -1465,14 +1465,23 @@ msgstr "RAUSCHEN"
 msgid "Denoise"
 msgstr "Entrauschen"
 
-#. Noise: the learned denoiser's choice when it is off
+#. Noise: the engine's profiled denoiser
 #: crates/greycard-slint/ui/panel/edit.slint
-msgid "off"
-msgstr "aus"
+msgid "Profiled"
+msgstr "Profiliert"
+
+#. Noise: the learned denoiser
+#: crates/greycard-slint/ui/panel/edit.slint
+msgid "Learned"
+msgstr "Gelernt"
 
 #: crates/greycard-slint/ui/panel/edit.slint
 msgid "Try again"
 msgstr "Erneut versuchen"
+
+#: crates/greycard-slint/ui/panel/edit.slint
+msgid "Tier"
+msgstr "Stufe"
 
 #: crates/greycard-slint/ui/panel/edit.slint
 msgid "Luma"
@@ -4369,6 +4378,15 @@ msgstr "Beim Zuschneiden die goldene Spirale oder die Dreiecke drehen"
 msgid "Show the frame as it was, and back"
 msgstr "Das Bild zeigen, wie es war, und zurück"
 
+#: crates/greycard-ui/src/keys.rs
+#, fuzzy
+msgid "Show the Original beside the edit, and back"
+msgstr "Das Bild zeigen, wie es war, und zurück"
+
+#: crates/greycard-ui/src/keys.rs
+msgid "Side by side or split"
+msgstr ""
+
 #. Keys sheet: a heading
 #: crates/greycard-ui/src/keys.rs
 msgid "Sliders"
@@ -5799,6 +5817,11 @@ msgstr "Presets"
 msgid "import canceled"
 msgstr "Import abgebrochen"
 
+#: crates/greycard-ui/src/panel/beside.rs
+#: crates/greycard-ui/src/panel/deliver.rs
+msgid "failed: {message}"
+msgstr "fehlgeschlagen: {message}"
+
 #: crates/greycard-ui/src/panel/browser.rs
 msgid "With the camera's JPEG, {}"
 msgstr "Mit dem JPEG der Kamera, {}"
@@ -6599,10 +6622,6 @@ msgstr "{name} bleibt, wie es war: das Entfernen braucht eine GPU"
 #: crates/greycard-ui/src/panel/deliver.rs
 msgid "{name} left as it was: the fill model failed"
 msgstr "{name} bleibt, wie es war: das Füllmodell schlug fehl"
-
-#: crates/greycard-ui/src/panel/deliver.rs
-msgid "failed: {message}"
-msgstr "fehlgeschlagen: {message}"
 
 #: crates/greycard-ui/src/panel/deliver.rs
 msgid "{name} found on {provider} in {seconds} s"
