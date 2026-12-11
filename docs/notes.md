@@ -871,3 +871,4 @@ in its section; the roadmap and the changelog only point at it.
 - [§857. An fp16 denoiser tile checked before it is kept](notes/857-an-fp16-denoiser-tile-checked-before-it-is-kept.md) (2026-12-10)
 - [§858. Strips and a top bar around the workspace](notes/858-strips-and-a-top-bar-around-the-workspace.md) (2026-12-10)
 - [§859. A share away at the start, walked when it is back](notes/859-a-share-away-at-the-start-walked-when-it-is-back.md) (2026-12-11)
+- [§860. A folder walked on request, and a stuck share left behind](notes/860-a-folder-walked-on-request-and-a-stuck-share-left-behind.md) (2026-12-11)

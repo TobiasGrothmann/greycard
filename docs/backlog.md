@@ -336,9 +336,8 @@ Requests nobody has agreed to yet. A line here is not a promise.
 
 ### Library, sidecars, culling, and search
 
-- [ ] A count on a root's row while it is walked, which needs words;
-      and a share looked at afresh once it is back, so a read that
-      never returned stops holding its passes (issue 552, §859)
+- [ ] A count on a root's row while it is walked, which needs words
+      (issue 552, §860)
 - [ ] A filter term for a version's name, `version:` for contains and
       `version=` for the exact name, in the bar, a smart collection,
       and `greycard library list` (issue 549)

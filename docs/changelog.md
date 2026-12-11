@@ -16,7 +16,10 @@ design note behind it.
 
 ### Library
 
-- Adding a folder that is already in the library scans that folder again at once, a rescan without a new control (issue 552).
+- Adding a folder that is already in the library scans that folder again at once, a rescan without a new control
+  ([§860](https://github.com/jessolmstead/greycard/blob/master/docs/notes/860-a-folder-walked-on-request-and-a-stuck-share-left-behind.md)).
+- A network share that comes back after a read on it hung is scanned afresh, where it waited for a restart
+  ([§860](https://github.com/jessolmstead/greycard/blob/master/docs/notes/860-a-folder-walked-on-request-and-a-stuck-share-left-behind.md)).
 
 ### Export
 

@@ -241,6 +241,7 @@ impl Plan {
             keep_poll,
         } = self;
         let list = roots.list().to_vec();
+        super::checks::set_roots(&list);
         let offline = offline_of(&list, ROOT_WAIT);
         let online: Vec<PathBuf> = list
             .iter()

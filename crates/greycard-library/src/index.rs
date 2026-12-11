@@ -503,6 +503,8 @@ fn list_folder_marked(dir: &Path) -> std::io::Result<(Vec<PathBuf>, bool)> {
 /// for gone, and a share that answered with an error had a folder's rows
 /// marked missing.
 fn is_gone(dir: &Path) -> std::io::Result<bool> {
+    #[cfg(any(test, feature = "fixtures"))]
+    crate::fixture::held_read(dir);
     gone_of(std::fs::metadata(dir))
 }
 
@@ -770,7 +772,11 @@ impl Library {
             .prepare_cached("SELECT 1 FROM mounts WHERE point = ?")
             .and_then(|mut stmt| stmt.exists(params![key]));
         // Read first, so a pass over a share it knows takes no write lock.
+        // Nor written by a pass left behind: what it found may be stale.
         if let Ok(true) = there {
+            return;
+        }
+        if not_abandoned().is_err() {
             return;
         }
         if let Err(e) = self.conn.execute(
@@ -890,6 +896,7 @@ impl Library {
                     }
                 );
                 self.mount_looks = MountLooks::default();
+                not_abandoned()?;
                 if !self.read_only
                     && let Err(e) = self.conn.execute(
                         "DELETE FROM mounts WHERE point = ?",
@@ -1585,6 +1592,7 @@ impl Library {
         // it went with the disk, and may be back. One there again when the
         // walk ends went with a disk that dropped and came back meanwhile;
         // one renamed or deleted stays gone.
+        not_abandoned()?;
         let gone_maybe = std::mem::take(&mut walk.gone_maybe);
         if !gone_maybe.is_empty() {
             if matches!(read_far(walk.far.as_ref(), &root, is_empty_dir), Ok(false)) {
@@ -1639,6 +1647,9 @@ impl Library {
                 Err(Error::Io(e)) if crate::far::is_unanswered(&e) => continue,
                 Err(e) => return Err(e),
             }
+            // After the share's answer, which may have come long after it
+            // was asked: a pass left behind meanwhile marks nothing.
+            not_abandoned()?;
             let had = live_files(self.conn_mut(), &folder, None)?;
             let marked = self.conn_mut().execute(
                 "UPDATE files SET missing_since = ? WHERE folder = ? AND missing_since IS NULL",
@@ -1654,6 +1665,7 @@ impl Library {
         // All at once: a folder gone in this pass is no folder another
         // was renamed to, whatever order they were found in.
         let pairs = self.renames.gone(went, Instant::now());
+        not_abandoned()?;
         follow_missing(self.conn_mut(), &pairs)?;
         walk.report.moved_folders.extend(pairs);
         Ok(walk.report.clone())
@@ -2756,6 +2768,7 @@ fn index_paths(
     // a frame: it goes rather than waits under missing.
     let hidden = |key: &[u8]| greycard_core::decode::is_hidden(&path_from_bytes(key));
     if existing.iter().any(|(k, r)| !r.missing || hidden(k)) {
+        not_abandoned()?;
         let tx = begin(conn)?;
         let now = now_secs();
         for (key, row) in &existing {
@@ -2897,6 +2910,41 @@ fn stop_at(
     report.carried = stop.before.carried;
 }
 
+std::thread_local! {
+    /// Whether the pass on this thread has been left behind by its caller:
+    /// see [`abandonable`].
+    static ABANDONED: std::cell::RefCell<Option<Box<dyn Fn() -> bool>>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// `job` run on this thread with `abandoned` asked before each batch of
+/// rows is written, before a folder's rows are marked missing, and before
+/// a walk's sweep of the folders gone: once it says so, the pass ends
+/// there with [`Error::Abandoned`], having written nothing more. For a
+/// pass whose thread was stuck on a share gone away and is woken long
+/// after its caller left it behind and walked the root afresh: what it
+/// read then is stale, and its rows and its missing marks would undo the
+/// fresh walk's.
+pub fn abandonable<R>(abandoned: Box<dyn Fn() -> bool>, job: impl FnOnce() -> R) -> R {
+    struct Restore(Option<Box<dyn Fn() -> bool>>);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            let was = self.0.take();
+            ABANDONED.with(|a| *a.borrow_mut() = was);
+        }
+    }
+    let _restore = Restore(ABANDONED.with(|a| a.replace(Some(abandoned))));
+    job()
+}
+
+/// [`Error::Abandoned`] when the pass on this thread was left behind.
+fn not_abandoned() -> Result<()> {
+    if ABANDONED.with(|a| a.borrow().as_ref().is_some_and(|f| f())) {
+        return Err(Error::Abandoned);
+    }
+    Ok(())
+}
+
 /// The second phase: the batch's rows, in one write transaction.
 fn write_batch(
     conn: &mut Connection,
@@ -2909,6 +2957,7 @@ fn write_batch(
     if looked.is_empty() {
         return Ok(());
     }
+    not_abandoned()?;
     let tx = begin(conn)?;
     #[cfg(test)]
     UNDER_LOCK.with(|u| u.set(true));
@@ -6304,6 +6353,45 @@ pub(crate) mod tests {
             Vec::<PathBuf>::new(),
             "{r:?}"
         );
+        drop(lib);
+        drop(share);
+        greycard_core::testing::remove_dir_retry(&dir);
+    }
+
+    /// A pass left behind while the sweep of folders gone asks the share
+    /// about one ([`abandonable`]): the share's answer may come long after,
+    /// and what the pass saw is stale, so it marks nothing missing; it ends
+    /// with [`Error::Abandoned`].
+    #[test]
+    fn a_pass_left_behind_mid_sweep_marks_nothing_missing() {
+        use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
+        let dir = scratch("left-mid-sweep");
+        let nas = dir.join("nas");
+        let frames = two_days(&nas);
+        let share = Mount::new(&dir, &nas);
+        let mut lib = share.library(&dir.join("library.sqlite"));
+        assert_eq!(lib.index_tree(&nas, &mut quiet()).unwrap().added, 3);
+        // day1 gone: the sweep asks the share about it.
+        let day1 = nas.join("day1");
+        greycard_core::testing::rename_retry(&day1, dir.join("day1"));
+        let left = Arc::new(AtomicBool::new(false));
+        let (l, gone) = (left.clone(), day1.clone());
+        // Left behind as the sweep asks the share whether day1 is gone.
+        let _held = hold(
+            &nas,
+            Arc::new(move |p: &Path| {
+                if p == gone {
+                    l.store(true, SeqCst);
+                }
+            }),
+        );
+        let l = left.clone();
+        let r = crate::abandonable(Box::new(move || l.load(SeqCst)), || {
+            lib.index_tree(&nas, &mut quiet())
+        });
+        assert!(left.load(SeqCst), "left behind in the sweep");
+        assert!(matches!(r, Err(Error::Abandoned)), "{r:?}");
+        assert_eq!(missing_among(&lib, &frames), Vec::<PathBuf>::new());
         drop(lib);
         drop(share);
         greycard_core::testing::remove_dir_retry(&dir);
