@@ -968,7 +968,7 @@ fn install_id_at(file: &Path) -> Option<String> {
             use std::io::Write as _;
             let mut f = std::fs::File::create(&whole)?;
             f.write_all(line.as_bytes())?;
-            f.sync_all()?;
+            greycard_core::fs::sync_file(&f, &whole, true)?;
         }
         let linked = link(&whole, file);
         let _ = std::fs::remove_file(&whole);
@@ -983,7 +983,7 @@ fn install_id_at(file: &Path) -> Option<String> {
                 {
                     Ok(mut f) => {
                         f.write_all(line.as_bytes())?;
-                        f.sync_all()?;
+                        greycard_core::fs::sync_file(&f, file, true)?;
                         true
                     }
                     Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {

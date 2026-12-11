@@ -1594,6 +1594,40 @@ fn a_slow_upload_beats_through_its_syncs() {
     greycard_render::testing::remove_dir_retry(&root);
 }
 
+/// A share that refuses the full flush as unsupported, as SMB on
+/// macOS refuses `F_FULLFSYNC`, still takes the copy: the plain flush
+/// stands in, and the copy lands and reads back whole, on a share's
+/// stepped syncs too. A flush that fails for real still fails it.
+#[test]
+fn a_copy_lands_where_the_full_flush_is_refused() {
+    let root = dir("flush-refused");
+    let refused = || Err(std::io::Error::from(std::io::ErrorKind::Unsupported));
+    let body = noise(3 * STEP_FIRST as usize + 5, 11);
+    for far in [false, true] {
+        let to = root.join(format!("IMG_{}.CR3", u8::from(far)));
+        let how = Landing {
+            far,
+            full_sync: Some(&refused),
+            ..Landing::default()
+        };
+        let (hash, bytes) = land_with(&mut &body[..], None, None, &to, None, &how).unwrap();
+        assert_eq!(bytes, body.len() as u64);
+        assert_eq!(std::fs::read(&to).unwrap(), body);
+        assert_eq!(hash, hash_whole(&to).unwrap());
+    }
+    let lost = || Err(std::io::Error::other("lost"));
+    let bad = root.join("IMG_2.CR3");
+    let how = Landing {
+        full_sync: Some(&lost),
+        ..Landing::default()
+    };
+    let e = land_with(&mut &body[..], None, None, &bad, None, &how).unwrap_err();
+    assert!(format!("{e:#}").contains("lost"), "{e:#}");
+    assert!(!bad.exists());
+    no_temporaries(&root);
+    greycard_render::testing::remove_dir_retry(&root);
+}
+
 /// A share on a slow link takes seconds over a read: each read of the
 /// copy and of a hash asks for no more than a quarter megabyte, so a
 /// read as slow as that (250 ms each here, against a watch of 2 s)

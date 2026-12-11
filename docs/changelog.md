@@ -120,6 +120,8 @@ design note behind it.
   ([issue 455](https://github.com/jessolmstead/greycard/issues/455), [dnglab pull request 1021](https://github.com/dnglab/dnglab/pull/1021)).
 - An import to a network share starts sooner, and Stop ends its look over the destination at once
   (issue 538).
+- On a Mac, a backup, an import, or a merge to a network share no longer fails at the end of each
+  copy ([issue 510](https://github.com/jessolmstead/greycard/issues/510)).
 
 ### Merge
 

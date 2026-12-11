@@ -782,7 +782,7 @@ pub fn stack(
         write_dng(&mut writer, &stacked, options.uncompressed)?;
         use std::io::Write as _;
         writer.flush()?;
-        writer.get_ref().sync_all()?;
+        greycard_core::fs::sync_file(writer.get_ref(), &part, true)?;
         Ok(())
     })();
     let out = reserved.out().to_path_buf();

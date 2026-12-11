@@ -1079,6 +1079,10 @@ pub struct Landing<'a> {
     /// how long the sync is taken to have been, in place of the clock.
     #[cfg(test)]
     pub on_sync: Option<&'a dyn Fn(u64) -> Option<Duration>>,
+    /// A test's stand-in for the volume's full flush: what it returns
+    /// is taken as the flush's answer, a share's refusal for one.
+    #[cfg(test)]
+    pub full_sync: Option<&'a dyn Fn() -> std::io::Result<()>>,
 }
 
 impl Default for Landing<'_> {
@@ -1093,8 +1097,27 @@ impl Default for Landing<'_> {
             tamper: None,
             #[cfg(test)]
             on_sync: None,
+            #[cfg(test)]
+            full_sync: None,
         }
     }
+}
+
+/// `out` flushed to the disk, its metadata too with `all`, by the
+/// fullest flush the volume has: a share that refuses the full one
+/// (macOS's `F_FULLFSYNC` on SMB) gets the plain one, and any other
+/// error fails the copy. Off Apple's systems std's flush is already
+/// the plain one, so a refusal there falls back to no flush; the copy
+/// is still read back before it is named. `path` is `out`'s.
+fn flush(out: &std::fs::File, path: &Path, all: bool, how: &Landing<'_>) -> std::io::Result<()> {
+    #[cfg(test)]
+    if let Some(full) = how.full_sync {
+        return greycard_core::fs::sync_or_plain(full(), path, || {
+            greycard_core::fs::plain_sync(out)
+        });
+    }
+    let _ = how;
+    greycard_core::fs::sync_file(out, path, all)
 }
 
 /// [`land_from`], the one copy the import and a backup share: a
@@ -1154,7 +1177,7 @@ pub fn land_with(
             if how.far && unsynced >= step {
                 let began = Instant::now();
                 let said = before_sync(unsynced);
-                out.sync_data().context(tr!("writing the copy"))?;
+                flush(&out, &tmp, false, how).context(tr!("writing the copy"))?;
                 step = next_step(step, said.unwrap_or_else(|| began.elapsed()));
                 unsynced = 0;
                 (how.beat)();
@@ -1172,7 +1195,7 @@ pub fn land_with(
         // On the disk before it is read back and named: what a copy
         // that has landed means.
         let _ = before_sync(unsynced);
-        out.sync_all().context(tr!("writing the copy"))?;
+        flush(&out, &tmp, true, how).context(tr!("writing the copy"))?;
         (how.beat)();
         drop_cached(&out);
         drop(out);
