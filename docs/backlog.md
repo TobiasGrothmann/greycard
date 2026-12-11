@@ -176,6 +176,9 @@ Requests nobody has agreed to yet. A line here is not a promise.
 
 ### Develop tools and film
 
+- [ ] The perspective in a paste, as a check of its own, for a tripod
+      series of one subject: a paste never carries it today, nor the
+      quarter turns and the flip (issue 553)
 - [ ] A preset that carries metadata fields (caption, a manual
       lens's name) beside the develop settings (issue 343)
 - [ ] The mixer's Luminance sliders read from the wide mean too
@@ -493,6 +496,9 @@ Requests nobody has agreed to yet. A line here is not a promise.
 - [ ] `export --all --version-name` skipping the frames without that
       version, named on stderr and told by the exit code, where it
       stops at the first today (issue 548)
+- [ ] A resolution written into exports (JPEG, TIFF, and PNG): none
+      is today, so a viewer shows its own 72 or 96; a fixed 300, or a
+      field in the export menu (issue 555)
 - [ ] An export into the frame's own folder named without
       `.greycard` where nothing there would be mistaken for it or
       written over, or by a setting (issues 343 and 468). Such a
