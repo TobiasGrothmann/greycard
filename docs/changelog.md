@@ -74,6 +74,8 @@ design note behind it.
   carries the title and caption ([issue 498](https://github.com/jessolmstead/greycard/issues/498)).
 - The export's Subfolder refuses a name with `{` or `}` and says tokens go in Name; it made folders
   named `{yyyy}` ([issue 297](https://github.com/jessolmstead/greycard/issues/297)).
+- An export names the lens from the file's own lens specification when the camera wrote no lens name
+  ([§852](https://github.com/jessolmstead/greycard/blob/master/docs/notes/852-lens-model-from-lens-specification.md), [pull request 504](https://github.com/jessolmstead/greycard/pull/504)).
 
 ### Install
 
@@ -91,6 +93,9 @@ design note behind it.
 - **Support greycard** in Settings, About opens the project's Ko-fi page.
 - The keyword suggestions show in Develop: at the foot of the panel the list opened out of view
   ([discussion 59](https://github.com/jessolmstead/greycard/discussions/59)).
+- **V** in Develop turns **Black & White** on and off ([pull request 533](https://github.com/jessolmstead/greycard/pull/533)).
+- An arrow by the file name, or **I**, folds the frame details and scopes away
+  ([pull request 519](https://github.com/jessolmstead/greycard/pull/519)).
 
 ### Library
 
@@ -153,6 +158,8 @@ Transform panel, with Stretch and Shear to hold it. HEIC and a camera's
 `.HIF` open, by the system's decoder on a Mac and an installed libheif
 elsewhere. Plus many fixes for slow disks and network shares, a dozen
 of them from contributors.
+- A new mask shows its red until its first slider moves, the red follows **Opacity**, and pointing at a
+  shape's row shows that shape alone ([pull request 516](https://github.com/jessolmstead/greycard/pull/516)).
 
 ### Develop
 

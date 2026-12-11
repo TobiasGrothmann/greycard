@@ -1,4 +1,4 @@
-# The lens an export names from its own lens specification
+# §852. The lens an export names from its own lens specification
 
 Issue 447: a Sony ZV-1 export showed "No lens information" in iOS
 Photos. The camera writes no `LensModel` (`0xA434`), which is the one

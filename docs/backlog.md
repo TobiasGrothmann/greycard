@@ -162,9 +162,6 @@ Requests nobody has agreed to yet. A line here is not a promise.
       built in, the user's own saved, each on a key if wanted. A
       preset carries a mask today only with its strokes painted
       (issue 458)
-- [ ] Show mask left on when the mask's Opacity moves: the overlay
-      shows where the mask is, which Opacity does not change; today
-      Opacity hides it as every look slider does (§659; issue 471)
 - [ ] A large generative fill beside film grain: scaled into the
       1024 window and back, it comes out softer than the scan around
       it (discussion 59, 2026-11-23)
