@@ -2876,23 +2876,15 @@ fn a_sheet_with_no_control_leaves_the_keys_to_the_window() {
     }
 }
 
-/// Shift+I folds the panel's head in the Loupe, and the fold is still
-/// there after a restart.
+/// Shift+I folds the panel's head in the Loupe, and the fold is still there
+/// after a restart.
 #[test]
 fn the_heads_fold_is_kept_across_a_restart() {
     use crate::panel::startup::{remember, show_head};
-    let shift_i = |app: &crate::App| {
-        let shift = || slint::SharedString::from(slint::platform::Key::Shift);
-        app.window()
-            .dispatch_event(slint::platform::WindowEvent::KeyPressed { text: shift() });
-        press(app, "I");
-        app.window()
-            .dispatch_event(slint::platform::WindowEvent::KeyReleased { text: shift() });
-    };
     let app = window(3);
     app.set_grid_open(false);
     assert!(!remember(&app).head_folded);
-    shift_i(&app);
+    crate::testing::press_shift(&app, "I");
     assert!(app.get_head_folded(), "Shift+I folds the head");
 
     let kept = serde_json::to_string(&remember(&app)).unwrap();
@@ -2900,7 +2892,20 @@ fn the_heads_fold_is_kept_across_a_restart() {
     show_head(&restarted, &serde_json::from_str(&kept).unwrap());
     assert!(restarted.get_head_folded(), "kept across a restart");
 
-    shift_i(&app);
+    crate::testing::press_shift(&app, "I");
     assert!(!app.get_head_folded(), "and Shift+I brings it back");
     assert!(!remember(&app).head_folded);
+}
+
+/// Shift+I folds the head in Develop's Loupe only: in Cull it does nothing.
+#[test]
+fn shift_i_folds_the_head_in_develop_and_not_in_cull() {
+    let app = window(3);
+    app.set_grid_open(false);
+    app.set_culling(true);
+    crate::testing::press_shift(&app, "I");
+    assert!(!app.get_head_folded(), "in Cull");
+    app.set_culling(false);
+    crate::testing::press_shift(&app, "I");
+    assert!(app.get_head_folded(), "in Develop");
 }
