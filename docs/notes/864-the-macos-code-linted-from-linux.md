@@ -1,4 +1,4 @@
-# The macOS code linted from Linux
+# §864. The macOS code linted from Linux
 
 Issue 359, after §843.
 

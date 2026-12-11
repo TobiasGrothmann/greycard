@@ -1,4 +1,4 @@
-# The Original beside the edit (2026-12-08)
+# §863. The Original beside the edit
 
 Issue 339 asked for the edit and the frame as it was on screen
 together. The backslash already shows the Original, but in the edit's

@@ -874,3 +874,5 @@ in its section; the roadmap and the changelog only point at it.
 - [§860. A folder walked on request, and a stuck share left behind](notes/860-a-folder-walked-on-request-and-a-stuck-share-left-behind.md) (2026-12-11)
 - [§861. The Noise section's mode row](notes/861-the-noise-sections-mode-row.md) (2026-12-11)
 - [§862. A frame's key settled under one lock](notes/862-a-frames-key-settled-under-one-lock.md) (2026-12-11)
+- [§863. The Original beside the edit](notes/863-the-original-beside-the-edit.md) (2026-12-11)
+- [§864. The macOS code linted from Linux](notes/864-the-macos-code-linted-from-linux.md) (2026-12-11)
