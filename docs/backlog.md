@@ -1329,6 +1329,9 @@ What a landing or a review left behind, too fine to plan from alone. Read a them
 
 ### The interface
 
+- [ ] Find a lens's matches brought into the panel's view when they
+      open: with the field near the panel's foot they are cut off
+      until the panel is scrolled (found by pull request 529's tests)
 - [ ] The grid header's bar on one line at 1500 wide with four-digit
       counts: the count or the buttons moved to the header's first
       row; and the header's first row, still clipped at the least
