@@ -1,4 +1,4 @@
-# The Noise section's mode row
+# §861. The Noise section's mode row
 
 The Noise section showed every control at once: the learned tiers with
 an "off" among them, Luma and Chroma, a Denoise switch, and Strength.

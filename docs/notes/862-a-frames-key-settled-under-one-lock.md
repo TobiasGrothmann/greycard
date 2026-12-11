@@ -1,4 +1,4 @@
-# `settle_key` under one lock (2026-12-09)
+# §862. A frame's key settled under one lock
 
 A frame's key is settled from more than one thread: the window's save
 calls `settle_key`, and a thumbnail's or a loupe's `shows` reads the
