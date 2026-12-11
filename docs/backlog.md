@@ -172,6 +172,10 @@ Requests nobody has agreed to yet. A line here is not a promise.
       with the fade following it, set by a slider or the wheel over the
       middle handle, zero as today, as darktable's gradient mask has
       (issue 512)
+- [ ] A Remove for each downloaded model in Settings, Models, to free
+      its space (issue 378)
+- [ ] A Cancel for a model download under way, which today cannot be
+      stopped once started (issue 378)
 
 ### Develop tools and film
 
@@ -460,6 +464,9 @@ Requests nobody has agreed to yet. A line here is not a promise.
 - [ ] Hierarchical keywords from the slash paths: a tree view of
       keywords, a place to rename and move them, and a filter on a
       parent keyword that finds its children (issue 505)
+- [ ] A record of the frames ever imported, so a frame deleted from
+      disk is not copied again from the same card, behind a switch on
+      the Import sheet (issue 539)
 
 ### Merge: HDR, panorama, and focus stacks
 
@@ -779,8 +786,9 @@ Requests nobody has agreed to yet. A line here is not a promise.
       today it takes the lightbox and a double click (pixls,
       2026-12-06)
 - [ ] Presets given more room on the left: a tab of its own or a
-      list dragged taller, judged after the left pane's rework (issue
-      133, 2026-11-12)
+      list dragged taller, or moved into the right panel beside the
+      looks, judged after the left pane's rework (issue 133,
+      2026-11-12)
 - [ ] Choose a color grading wheel without enlarging it or moving
       its point: the name chooses, the icon beside it enlarges
       (discussion 166)
