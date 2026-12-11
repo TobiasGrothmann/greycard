@@ -84,8 +84,8 @@ design note behind it.
 
 ### Interface
 
-- The status line's word for a finished action, such as a preset applied or a chooser canceled, goes down after four seconds
-  ([issue 509](https://github.com/jessolmstead/greycard/issues/509)).
+- The status line's word for a finished action, such as a preset applied or a chooser canceled, goes down after four seconds,
+  or at once at an undo, a redo, or a reset ([issue 509](https://github.com/jessolmstead/greycard/issues/509)).
 - The options of a segmented row hold still when the choice changes: the chosen one's bolder label no longer shifts its neighbors
   ([pull request 521](https://github.com/jessolmstead/greycard/pull/521)).
 - **Support greycard** in Settings, About opens the project's Ko-fi page.
