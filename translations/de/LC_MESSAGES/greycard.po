@@ -773,26 +773,6 @@ msgid "Angle"
 msgstr "Winkel"
 
 #: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn left"
-msgstr "Nach links drehen"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn the frame left"
-msgstr "Bild nach links drehen"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn right"
-msgstr "Nach rechts drehen"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn the frame right"
-msgstr "Bild nach rechts drehen"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Not part of the edit."
-msgstr "Nicht Teil der Bearbeitung."
-
-#: crates/greycard-slint/ui/panel/crop.slint
 msgid "PERSPECTIVE"
 msgstr "PERSPEKTIVE"
 
@@ -882,8 +862,16 @@ msgid "Left"
 msgstr "Links"
 
 #: crates/greycard-slint/ui/panel/cull.slint
+msgid "Turn the frame left"
+msgstr "Bild nach links drehen"
+
+#: crates/greycard-slint/ui/panel/cull.slint
 msgid "Right"
 msgstr "Rechts"
+
+#: crates/greycard-slint/ui/panel/cull.slint
+msgid "Turn the frame right"
+msgstr "Bild nach rechts drehen"
 
 #. Culling section: the row with the filter bar's toggle
 #: crates/greycard-slint/ui/panel/cull.slint
@@ -1776,6 +1764,14 @@ msgstr[1] "Aufnahmezeit von {n} Bildern verschieben..."
 #: crates/greycard-slint/ui/panel/frame-menu.slint
 msgid "Shift capture time..."
 msgstr "Aufnahmezeit verschieben..."
+
+#: crates/greycard-slint/ui/panel/frame-menu.slint
+msgid "Turn left"
+msgstr "Nach links drehen"
+
+#: crates/greycard-slint/ui/panel/frame-menu.slint
+msgid "Turn right"
+msgstr "Nach rechts drehen"
 
 #: crates/greycard-slint/ui/panel/frame-menu.slint
 msgid "All collections..."
@@ -5741,6 +5737,11 @@ msgstr "Presets"
 msgid "import canceled"
 msgstr "Import abgebrochen"
 
+#: crates/greycard-ui/src/panel/beside.rs
+#: crates/greycard-ui/src/panel/deliver.rs
+msgid "failed: {message}"
+msgstr "fehlgeschlagen: {message}"
+
 #: crates/greycard-ui/src/panel/browser.rs
 msgid "With the camera's JPEG, {}"
 msgstr "Mit dem JPEG der Kamera, {}"
@@ -6524,10 +6525,6 @@ msgstr "{name} bleibt, wie es war: das Entfernen braucht eine GPU"
 #, fuzzy
 msgid "{name} left as it was: the fill model failed"
 msgstr "{name} bleibt, wie es war: das Füllmodell schlug fehl ({why})"
-
-#: crates/greycard-ui/src/panel/deliver.rs
-msgid "failed: {message}"
-msgstr "fehlgeschlagen: {message}"
 
 #: crates/greycard-ui/src/panel/deliver.rs
 msgid "{name} found on {provider} in {seconds} s"
@@ -9897,6 +9894,9 @@ msgstr "Wird geprüft..."
 #: crates/greycard-ui/src/update.rs
 msgid "the release page is open in the browser: {url}"
 msgstr "die Release-Seite ist im Browser geöffnet: {url}"
+
+#~ msgid "Not part of the edit."
+#~ msgstr "Nicht Teil der Bearbeitung."
 
 #~ msgid "Cull mode"
 #~ msgstr "Sichtungsmodus"

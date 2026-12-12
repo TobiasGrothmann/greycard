@@ -765,26 +765,6 @@ msgid "Angle"
 msgstr "角度"
 
 #: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn left"
-msgstr "向左转"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn the frame left"
-msgstr "将照片向左转"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn right"
-msgstr "向右转"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn the frame right"
-msgstr "将照片向右转"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Not part of the edit."
-msgstr "不计入编辑。"
-
-#: crates/greycard-slint/ui/panel/crop.slint
 msgid "PERSPECTIVE"
 msgstr "透视"
 
@@ -874,8 +854,16 @@ msgid "Left"
 msgstr "向左"
 
 #: crates/greycard-slint/ui/panel/cull.slint
+msgid "Turn the frame left"
+msgstr "将照片向左转"
+
+#: crates/greycard-slint/ui/panel/cull.slint
 msgid "Right"
 msgstr "向右"
+
+#: crates/greycard-slint/ui/panel/cull.slint
+msgid "Turn the frame right"
+msgstr "将照片向右转"
 
 #. Culling section: the row with the filter bar's toggle
 #: crates/greycard-slint/ui/panel/cull.slint
@@ -1758,6 +1746,14 @@ msgstr[0] "调整 {n} 张照片的拍摄时间..."
 #: crates/greycard-slint/ui/panel/frame-menu.slint
 msgid "Shift capture time..."
 msgstr "调整拍摄时间..."
+
+#: crates/greycard-slint/ui/panel/frame-menu.slint
+msgid "Turn left"
+msgstr "向左转"
+
+#: crates/greycard-slint/ui/panel/frame-menu.slint
+msgid "Turn right"
+msgstr "向右转"
 
 #: crates/greycard-slint/ui/panel/frame-menu.slint
 msgid "All collections..."
@@ -5519,6 +5515,11 @@ msgstr "预设"
 msgid "import canceled"
 msgstr "已取消导入"
 
+#: crates/greycard-ui/src/panel/beside.rs
+#: crates/greycard-ui/src/panel/deliver.rs
+msgid "failed: {message}"
+msgstr "失败：{message}"
+
 #: crates/greycard-ui/src/panel/browser.rs
 msgid "With the camera's JPEG, {}"
 msgstr "带相机 JPEG，{}"
@@ -6218,10 +6219,6 @@ msgstr "{name} 保持原样：移除需要 GPU"
 #, fuzzy
 msgid "{name} left as it was: the fill model failed"
 msgstr "{name} 保持原样：填充模型失败（{why}）"
-
-#: crates/greycard-ui/src/panel/deliver.rs
-msgid "failed: {message}"
-msgstr "失败：{message}"
 
 #: crates/greycard-ui/src/panel/deliver.rs
 msgid "{name} found on {provider} in {seconds} s"
@@ -9341,6 +9338,9 @@ msgstr "正在检查..."
 #: crates/greycard-ui/src/update.rs
 msgid "the release page is open in the browser: {url}"
 msgstr "已在浏览器中打开发布页面：{url}"
+
+#~ msgid "Not part of the edit."
+#~ msgstr "不计入编辑。"
 
 #~ msgid "Cull mode"
 #~ msgstr "选片模式"

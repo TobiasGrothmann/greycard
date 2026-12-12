@@ -775,26 +775,6 @@ msgid "Angle"
 msgstr "Angolo"
 
 #: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn left"
-msgstr "Gira a sinistra"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn the frame left"
-msgstr "Gira la foto a sinistra"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn right"
-msgstr "Gira a destra"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn the frame right"
-msgstr "Gira la foto a destra"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Not part of the edit."
-msgstr "Non fa parte della modifica."
-
-#: crates/greycard-slint/ui/panel/crop.slint
 msgid "PERSPECTIVE"
 msgstr "PROSPETTIVA"
 
@@ -884,8 +864,16 @@ msgid "Left"
 msgstr "Sinistra"
 
 #: crates/greycard-slint/ui/panel/cull.slint
+msgid "Turn the frame left"
+msgstr "Gira la foto a sinistra"
+
+#: crates/greycard-slint/ui/panel/cull.slint
 msgid "Right"
 msgstr "Destra"
+
+#: crates/greycard-slint/ui/panel/cull.slint
+msgid "Turn the frame right"
+msgstr "Gira la foto a destra"
 
 #. Culling section: the row with the filter bar's toggle
 #: crates/greycard-slint/ui/panel/cull.slint
@@ -1778,6 +1766,14 @@ msgstr[1] "Sposta l'ora di scatto di {n} foto..."
 #: crates/greycard-slint/ui/panel/frame-menu.slint
 msgid "Shift capture time..."
 msgstr "Sposta l'ora di scatto..."
+
+#: crates/greycard-slint/ui/panel/frame-menu.slint
+msgid "Turn left"
+msgstr "Gira a sinistra"
+
+#: crates/greycard-slint/ui/panel/frame-menu.slint
+msgid "Turn right"
+msgstr "Gira a destra"
 
 #: crates/greycard-slint/ui/panel/frame-menu.slint
 msgid "All collections..."
@@ -5721,6 +5717,11 @@ msgstr "Preset"
 msgid "import canceled"
 msgstr "importazione annullata"
 
+#: crates/greycard-ui/src/panel/beside.rs
+#: crates/greycard-ui/src/panel/deliver.rs
+msgid "failed: {message}"
+msgstr "non riuscito: {message}"
+
 #: crates/greycard-ui/src/panel/browser.rs
 msgid "With the camera's JPEG, {}"
 msgstr "Con il JPEG della fotocamera, {}"
@@ -6506,10 +6507,6 @@ msgstr "{name} lasciato com'era: la rimozione richiede una GPU"
 msgid "{name} left as it was: the fill model failed"
 msgstr ""
 "{name} lasciato com'era: il modello di riempimento non è riuscito ({why})"
-
-#: crates/greycard-ui/src/panel/deliver.rs
-msgid "failed: {message}"
-msgstr "non riuscito: {message}"
 
 #: crates/greycard-ui/src/panel/deliver.rs
 msgid "{name} found on {provider} in {seconds} s"
@@ -9865,6 +9862,9 @@ msgstr "Verifica..."
 #: crates/greycard-ui/src/update.rs
 msgid "the release page is open in the browser: {url}"
 msgstr "la pagina della release è aperta nel browser: {url}"
+
+#~ msgid "Not part of the edit."
+#~ msgstr "Non fa parte della modifica."
 
 #~ msgid "Cull mode"
 #~ msgstr "Modalità cernita"

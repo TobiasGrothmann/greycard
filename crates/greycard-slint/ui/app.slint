@@ -5903,7 +5903,6 @@ export component App inherits Window {
                                     has-reset: true;
                                     reset-live: root.section-resets.rotate;
                                     reset-clicked => { root.section-reset(section); }
-                                    frame-turned(a) => { root.frame-turned(a); }
                                     crop-mode <=> root.crop-mode;
                                     level-mode <=> root.level-mode;
                                     guide-mode <=> root.guide-mode;
@@ -7864,6 +7863,8 @@ export component App inherits Window {
             if (!root.sync-open) { root.menu-done(); }
         }
         meta(k, v) => { root.menu-meta(k, v); root.menu-done(); }
+        // The frame's own turn, over the selection as [ and ] have it.
+        turn(by) => { root.frame-turned(by); root.menu-done(); }
         // The sheet takes the focus itself: no `menu-done` when it
         // opens, whose timer would take it back.
         time-shift => {
