@@ -820,26 +820,6 @@ msgid "Angle"
 msgstr "Angle"
 
 #: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn left"
-msgstr "Tourner à gauche"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn the frame left"
-msgstr "Tourner la photo à gauche"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn right"
-msgstr "Tourner à droite"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn the frame right"
-msgstr "Tourner la photo à droite"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Not part of the edit."
-msgstr "Ne fait pas partie des modifications."
-
-#: crates/greycard-slint/ui/panel/crop.slint
 msgid "PERSPECTIVE"
 msgstr "PERSPECTIVE"
 
@@ -929,8 +909,16 @@ msgid "Left"
 msgstr "Gauche"
 
 #: crates/greycard-slint/ui/panel/cull.slint
+msgid "Turn the frame left"
+msgstr "Tourner la photo à gauche"
+
+#: crates/greycard-slint/ui/panel/cull.slint
 msgid "Right"
 msgstr "Droite"
+
+#: crates/greycard-slint/ui/panel/cull.slint
+msgid "Turn the frame right"
+msgstr "Tourner la photo à droite"
 
 #. Culling section: the row with the filter bar's toggle
 #: crates/greycard-slint/ui/panel/cull.slint
@@ -1840,6 +1828,14 @@ msgstr[1] "Décaler l'heure de prise de vue de {n} photos..."
 #: crates/greycard-slint/ui/panel/frame-menu.slint
 msgid "Shift capture time..."
 msgstr "Décaler l'heure de prise de vue..."
+
+#: crates/greycard-slint/ui/panel/frame-menu.slint
+msgid "Turn left"
+msgstr "Tourner à gauche"
+
+#: crates/greycard-slint/ui/panel/frame-menu.slint
+msgid "Turn right"
+msgstr "Tourner à droite"
 
 #: crates/greycard-slint/ui/panel/frame-menu.slint
 msgid "All collections..."
@@ -10117,6 +10113,17 @@ msgstr "Vérification..."
 #: crates/greycard-ui/src/update.rs
 msgid "the release page is open in the browser: {url}"
 msgstr "la page de la version s'est ouverte dans le navigateur : {url}"
+
+#~ msgid "Not part of the edit."
+#~ msgstr "Ne fait pas partie des modifications."
+
+#~ msgid ""
+#~ "The lensfun database, about {size} KB from {host}.\n"
+#~ "License: {license} ({url}).\n"
+#~ "Kept in {kept_in}."
+#~ msgstr ""
+#~ "Base de données lensfun, environ {size} Ko depuis {host}. Licence : "
+#~ "{license} ({url}). Conservée dans {kept_in}."
 
 #, fuzzy
 #~ msgid ""

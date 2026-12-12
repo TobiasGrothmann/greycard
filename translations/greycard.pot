@@ -805,26 +805,6 @@ msgid "Angle"
 msgstr ""
 
 #: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn left"
-msgstr ""
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn the frame left"
-msgstr ""
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn right"
-msgstr ""
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn the frame right"
-msgstr ""
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Not part of the edit."
-msgstr ""
-
-#: crates/greycard-slint/ui/panel/crop.slint
 msgid "PERSPECTIVE"
 msgstr ""
 
@@ -909,7 +889,15 @@ msgid "Left"
 msgstr ""
 
 #: crates/greycard-slint/ui/panel/cull.slint
+msgid "Turn the frame left"
+msgstr ""
+
+#: crates/greycard-slint/ui/panel/cull.slint
 msgid "Right"
+msgstr ""
+
+#: crates/greycard-slint/ui/panel/cull.slint
+msgid "Turn the frame right"
 msgstr ""
 
 #. Culling section: the row with the filter bar's toggle
@@ -1812,6 +1800,14 @@ msgstr[1] ""
 
 #: crates/greycard-slint/ui/panel/frame-menu.slint
 msgid "Shift capture time..."
+msgstr ""
+
+#: crates/greycard-slint/ui/panel/frame-menu.slint
+msgid "Turn left"
+msgstr ""
+
+#: crates/greycard-slint/ui/panel/frame-menu.slint
+msgid "Turn right"
 msgstr ""
 
 #: crates/greycard-slint/ui/panel/frame-menu.slint

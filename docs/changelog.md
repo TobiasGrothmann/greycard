@@ -17,6 +17,7 @@ design note behind it.
   ([§863](https://github.com/jessolmstead/greycard/blob/master/docs/notes/863-the-original-beside-the-edit.md)).
 - The Noise section picks Off, Profiled, or Learned at the top and shows only that denoiser's controls
   ([§861](https://github.com/jessolmstead/greycard/blob/master/docs/notes/861-the-noise-sections-mode-row.md)).
+- With the brush in hand, **Shift** and the scroll wheel change its feather, as **Shift+[** and **Shift+]** do.
 
 ### Library
 
@@ -29,6 +30,7 @@ design note behind it.
 
 ### Export
 
+- The export queue writes the title, caption, keywords, rating, and label of an `.xmp` beside a frame it had not opened: they were left out (issue 382).
 - Exported JPEG, TIFF, and PNG files now say 300 pixels per inch, where viewers showed their own 72 or 96 (issue 555).
 
 ## 0.14.1

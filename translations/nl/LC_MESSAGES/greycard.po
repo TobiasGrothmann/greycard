@@ -823,26 +823,6 @@ msgid "Angle"
 msgstr "Hoek"
 
 #: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn left"
-msgstr "Linksom"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn the frame left"
-msgstr "De foto linksom draaien"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn right"
-msgstr "Rechtsom"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn the frame right"
-msgstr "De foto rechtsom draaien"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Not part of the edit."
-msgstr "Geen deel van de bewerking."
-
-#: crates/greycard-slint/ui/panel/crop.slint
 msgid "PERSPECTIVE"
 msgstr "PERSPECTIEF"
 
@@ -932,8 +912,16 @@ msgid "Left"
 msgstr "Links"
 
 #: crates/greycard-slint/ui/panel/cull.slint
+msgid "Turn the frame left"
+msgstr "De foto linksom draaien"
+
+#: crates/greycard-slint/ui/panel/cull.slint
 msgid "Right"
 msgstr "Rechts"
+
+#: crates/greycard-slint/ui/panel/cull.slint
+msgid "Turn the frame right"
+msgstr "De foto rechtsom draaien"
 
 #. Culling section: the row with the filter bar's toggle
 #: crates/greycard-slint/ui/panel/cull.slint
@@ -1849,6 +1837,14 @@ msgstr[1] "Opnametijd van {n} foto's verschuiven..."
 #: crates/greycard-slint/ui/panel/frame-menu.slint
 msgid "Shift capture time..."
 msgstr "Opnametijd verschuiven..."
+
+#: crates/greycard-slint/ui/panel/frame-menu.slint
+msgid "Turn left"
+msgstr "Linksom"
+
+#: crates/greycard-slint/ui/panel/frame-menu.slint
+msgid "Turn right"
+msgstr "Rechtsom"
 
 #: crates/greycard-slint/ui/panel/frame-menu.slint
 msgid "All collections..."
@@ -10039,6 +10035,18 @@ msgstr "Controleren..."
 #: crates/greycard-ui/src/update.rs
 msgid "the release page is open in the browser: {url}"
 msgstr "de releasepagina is geopend in de browser: {url}"
+
+#~ msgid "Not part of the edit."
+#~ msgstr "Geen deel van de bewerking."
+
+#~ msgid ""
+#~ "The lensfun database, about {size} KB from {host}.\n"
+#~ "License: {license} ({url}).\n"
+#~ "Kept in {kept_in}."
+#~ msgstr ""
+#~ "De lensfun-database, ongeveer {size} KB van {host}.\n"
+#~ "Licentie: {license} ({url}).\n"
+#~ "Bewaard in {kept_in}."
 
 #, fuzzy
 #~ msgid ""

@@ -2693,12 +2693,22 @@ pub mod tests {
         ]);
         edited.settle_key(&own, &hash, 5, None);
         edited.settle_key(&warm, &hash, 6, None);
-        let barrier = Arc::new(std::sync::Barrier::new(2));
+        // The two settling threads and this one, which holds the cache.
+        let barrier = Arc::new(std::sync::Barrier::new(3));
+        let left_for_5 = |i: u64| if i == 0 { 6 } else { 100 + i - 1 };
+        const ROUNDS: u64 = 500;
         let mut hands = Vec::new();
-        // On even rounds own leaves 5 for 6 while warm takes 5 over;
-        // on odd rounds the other way about. A version that settled
-        // onto 5 and found its pictures there must still find them
-        // once the other thread's settle is done.
+        // On even rounds own leaves 5 for a key of its own while warm
+        // leaves its own key for 5; on odd rounds the other way about.
+        // Round i's own key is 100 + i, and the key a frame leaves for
+        // 5 is the one it took the round before (6 at first). Every
+        // round starts with pictures under both keys shown, so every
+        // round has something to lose: a version that settled onto 5
+        // and found its pictures there must still find them once the
+        // other thread's settle is done, and the key it left, which no
+        // frame wants now, keeps none. A thread notes what it finds
+        // wrong and goes on through the rounds, so that the other is
+        // never left waiting at a barrier.
         for (frame, to_5_on_even) in [(own.clone(), false), (warm.clone(), true)] {
             let edited = edited.clone();
             let barrier = barrier.clone();
@@ -2713,24 +2723,54 @@ pub mod tests {
                         .unwrap()
                         .has(&hash, 128, tag(key))
                 };
-                for i in 0..500 {
-                    let to = if (i % 2 == 0) == to_5_on_even { 5 } else { 6 };
+                let mut wrong = Vec::new();
+                for i in 0..ROUNDS {
+                    let takes_5 = (i % 2 == 0) == to_5_on_even;
                     barrier.wait();
+                    let to = if takes_5 { 5 } else { 100 + i };
                     edited.settle_key(&frame, &hash, to, None);
-                    let seen = to == 5 && has(5);
+                    let seen = takes_5 && has(5);
                     barrier.wait();
-                    if seen {
-                        assert!(
-                            has(5),
+                    if seen && !has(5) {
+                        wrong.push(format!(
                             "round {i}: 5's pictures went while a frame showed it"
-                        );
+                        ));
                     }
+                    let left = left_for_5(i);
+                    if takes_5 && has(left) {
+                        wrong.push(format!(
+                            "round {i}: {left}'s pictures kept with no frame wanting it"
+                        ));
+                    }
+                    barrier.wait();
                 }
+                wrong
             }));
         }
-        for hand in hands {
-            hand.join().expect("a swap thread");
+        for i in 0..ROUNDS {
+            // Each round's pictures put, and the cache held a moment
+            // into the settles: a removal waits on it, so where one ran
+            // after the `wants` lock was let go, the other thread's
+            // settle and its look at the cache would come in between.
+            let mut held = cache.lock().unwrap();
+            for key in [5, left_for_5(i)] {
+                held.as_mut()
+                    .unwrap()
+                    .put(&hash, 128, tag(key), &kept)
+                    .unwrap();
+            }
+            barrier.wait();
+            std::thread::sleep(std::time::Duration::from_micros(200));
+            drop(held);
+            barrier.wait();
+            // The checks done before the next round puts.
+            barrier.wait();
         }
+        let wrong: Vec<String> = hands
+            .into_iter()
+            .flat_map(|hand| hand.join().expect("a swap thread"))
+            .collect();
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
         // Both move on for good: nobody shows 5 any more, and it goes.
         edited.settle_key(&own, &hash, 7, None);
         edited.settle_key(&warm, &hash, 9, None);

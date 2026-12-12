@@ -876,3 +876,4 @@ in its section; the roadmap and the changelog only point at it.
 - [§862. A frame's key settled under one lock](notes/862-a-frames-key-settled-under-one-lock.md) (2026-12-11)
 - [§863. The Original beside the edit](notes/863-the-original-beside-the-edit.md) (2026-12-11)
 - [§864. The macOS code linted from Linux](notes/864-the-macos-code-linted-from-linux.md) (2026-12-11)
+- [§865. The frame's turn in the frame menu](notes/865-the-frames-turn-in-the-frame-menu.md) (2026-12-11)

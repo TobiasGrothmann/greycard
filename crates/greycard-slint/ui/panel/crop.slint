@@ -327,7 +327,6 @@ export component CropSection inherits Section {
 }
 
 export component RotateSection inherits Section {
-    callback frame-turned(int);
     in-out property <bool> crop-mode;
     in-out property <bool> level-mode;
     in-out property <string> guide-mode;
@@ -429,32 +428,6 @@ export component RotateSection inherits Section {
                 root.angle-moving = self.moving;
                 if (!self.moving) { root.geometry-settled(); }
             }
-        }
-        // The frame's own turn, under the edit's.
-        // The four above are a step in developing
-        // the picture; these two say the camera
-        // recorded the wrong way up, so they are
-        // no part of the edit.
-        HorizontalLayout {
-            spacing: Theme.space-2;
-            PanelButton {
-                text: @tr("Turn left");
-                icon: @image-url("../icons/rotate-ccw.svg");
-                words: @tr("Turn the frame left");
-                clicked => { root.frame-turned(-1); }
-            }
-            PanelButton {
-                text: @tr("Turn right");
-                icon: @image-url("../icons/rotate-cw.svg");
-                words: @tr("Turn the frame right");
-                clicked => { root.frame-turned(1); }
-            }
-        }
-        Text {
-            text: @tr("Not part of the edit.");
-            font-size: Theme.font-xs;
-            color: Theme.text-secondary;
-            wrap: word-wrap;
         }
     }
 }

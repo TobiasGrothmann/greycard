@@ -824,26 +824,6 @@ msgid "Angle"
 msgstr "Kąt"
 
 #: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn left"
-msgstr "Obróć w lewo"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn the frame left"
-msgstr "Obróć zdjęcie w lewo"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn right"
-msgstr "Obróć w prawo"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Turn the frame right"
-msgstr "Obróć zdjęcie w prawo"
-
-#: crates/greycard-slint/ui/panel/crop.slint
-msgid "Not part of the edit."
-msgstr "Nie jest częścią edycji."
-
-#: crates/greycard-slint/ui/panel/crop.slint
 msgid "PERSPECTIVE"
 msgstr "PERSPEKTYWA"
 
@@ -933,8 +913,16 @@ msgid "Left"
 msgstr "W lewo"
 
 #: crates/greycard-slint/ui/panel/cull.slint
+msgid "Turn the frame left"
+msgstr "Obróć zdjęcie w lewo"
+
+#: crates/greycard-slint/ui/panel/cull.slint
 msgid "Right"
 msgstr "W prawo"
+
+#: crates/greycard-slint/ui/panel/cull.slint
+msgid "Turn the frame right"
+msgstr "Obróć zdjęcie w prawo"
 
 #. Culling section: the row with the filter bar's toggle
 #: crates/greycard-slint/ui/panel/cull.slint
@@ -1854,6 +1842,14 @@ msgstr[2] "Przesuń czas wykonania ({n} zdjęć)..."
 #: crates/greycard-slint/ui/panel/frame-menu.slint
 msgid "Shift capture time..."
 msgstr "Przesuń czas wykonania..."
+
+#: crates/greycard-slint/ui/panel/frame-menu.slint
+msgid "Turn left"
+msgstr "Obróć w lewo"
+
+#: crates/greycard-slint/ui/panel/frame-menu.slint
+msgid "Turn right"
+msgstr "Obróć w prawo"
 
 #: crates/greycard-slint/ui/panel/frame-menu.slint
 msgid "All collections..."
@@ -10270,6 +10266,18 @@ msgstr "Sprawdzanie..."
 #: crates/greycard-ui/src/update.rs
 msgid "the release page is open in the browser: {url}"
 msgstr "strona wydania jest otwarta w przeglądarce: {url}"
+
+#~ msgid "Not part of the edit."
+#~ msgstr "Nie jest częścią edycji."
+
+#~ msgid ""
+#~ "The lensfun database, about {size} KB from {host}.\n"
+#~ "License: {license} ({url}).\n"
+#~ "Kept in {kept_in}."
+#~ msgstr ""
+#~ "Baza danych lensfun, około {size} KB z {host}.\n"
+#~ "Licencja: {license} ({url}).\n"
+#~ "Przechowywana w {kept_in}."
 
 #, fuzzy
 #~ msgid ""
